@@ -8,7 +8,7 @@ import { mockUsers } from '@/lib/mockdata';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { MapPin, MessageSquare, Heart, Flag } from 'lucide-react';
+import { MapPin, Heart, Flag } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
@@ -49,11 +49,6 @@ export default function ProfilePage() {
         </div>
         <CardContent className="pt-20 px-8 pb-8">
             <div className="flex justify-end gap-2">
-                <Button asChild>
-                  <Link href="/messages">
-                    <MessageSquare className="mr-2 h-4 w-4" /> Message
-                  </Link>
-                </Button>
                  <Button variant="secondary">
                     <Heart className="mr-2 h-4 w-4" /> Like
                 </Button>

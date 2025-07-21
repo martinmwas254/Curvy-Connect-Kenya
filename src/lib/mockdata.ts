@@ -9,21 +9,6 @@ export type UserProfile = {
   interests: string[];
 };
 
-export type Message = {
-    id: number;
-    sender: 'Me' | string;
-    text?: string;
-    timestamp: string;
-    type: 'text' | 'audio';
-    audioUrl?: string;
-}
-
-export type Conversation = {
-    id: number;
-    userId: number;
-    messages: Message[];
-}
-
 export const mockUsers: UserProfile[] = [
   {
     id: 1,
@@ -112,31 +97,4 @@ export const mockUserGrowth = [
 export const mockReportedUsers = [
   { id: 4, name: 'Zola', reason: 'Suspicious Profile Link', date: '2024-07-20' },
   { id: 2, name: 'Fatima', reason: 'Inappropriate Photos', date: '2024-07-19' },
-];
-
-export const mockConversations: Conversation[] = [
-    {
-        id: 1,
-        userId: 1,
-        messages: [
-            { id: 1, sender: 'Asha', text: "Hey! I saw your profile, you seem really interesting. Love your taste in music!", timestamp: "10:30 AM", type: 'text' },
-            { id: 2, sender: 'Me', text: "Hey Asha! Thanks, likewise! What kind of music are you into?", timestamp: "10:32 AM", type: 'text' },
-            { id: 3, sender: 'Asha', text: "I'm a big fan of Afrobeat and classic Rhumba. You?", timestamp: "10:35 AM", type: 'text' },
-        ]
-    },
-    {
-        id: 2,
-        userId: 3,
-        messages: [
-            { id: 1, sender: 'Wanjiku', text: "That picture from your hike looks amazing! Where was it taken?", timestamp: "Yesterday", type: 'text' },
-            { id: 2, sender: 'Me', text: "Thanks! That was at the Aberdare Ranges. You should definitely check it out sometime.", timestamp: "Yesterday", type: 'text' },
-        ]
-    },
-    {
-        id: 3,
-        userId: 5,
-        messages: [
-            { id: 1, sender: 'Chidinma', text: "Your style is impeccable!", timestamp: "3 days ago", type: 'text' },
-        ]
-    }
 ];

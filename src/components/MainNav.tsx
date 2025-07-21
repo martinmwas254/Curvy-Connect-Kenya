@@ -10,7 +10,6 @@ export default function MainNav() {
   const pathname = usePathname();
   const navItems = [
     { href: "/browse", label: "Browse" },
-    { href: "/messages", label: "Messages" },
   ];
 
   return (
