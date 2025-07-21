@@ -1,13 +1,15 @@
 "use client"
 
+import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Users, TrendingUp, UserCheck, ShieldAlert } from "lucide-react"
+import { Users, TrendingUp, UserCheck, ShieldAlert, ArrowUpRight } from "lucide-react"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-import { mockUserGrowth, mockReportedUsers } from "@/lib/mockdata"
+import { mockUserGrowth, mockReportedUsers, mockUsers } from "@/lib/mockdata"
 import ProfileModeration from "@/components/ProfileModeration"
+import { Button } from "@/components/ui/button"
 
 const chartConfig = {
   users: {
@@ -17,6 +19,8 @@ const chartConfig = {
 }
 
 export default function DashboardPage() {
+  const recentUsers = mockUsers.slice(0, 5);
+
   return (
     <div className="space-y-8">
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -26,7 +30,7 @@ export default function DashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">1,245</div>
+            <div className="text-2xl font-bold">{mockUsers.length}</div>
             <p className="text-xs text-muted-foreground">+20.1% from last month</p>
           </CardContent>
         </Card>
@@ -56,7 +60,7 @@ export default function DashboardPage() {
             <ShieldAlert className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">5</div>
+            <div className="text-2xl font-bold">{mockReportedUsers.length}</div>
             <p className="text-xs text-muted-foreground">2 new reports today</p>
           </CardContent>
         </Card>
@@ -89,26 +93,31 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
         <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Recent Reports</CardTitle>
+          <CardHeader className="flex items-center justify-between">
+            <CardTitle>Recent Signups</CardTitle>
+             <Button asChild size="sm" variant="outline" className="ml-auto gap-1">
+              <Link href="/admin/users">
+                View All
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>User</TableHead>
-                  <TableHead>Reason</TableHead>
-                  <TableHead className="text-right">Date</TableHead>
+                  <TableHead className="text-right">Location</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockReportedUsers.map((report) => (
-                  <TableRow key={report.id}>
-                    <TableCell className="font-medium">{report.name}</TableCell>
+                {recentUsers.map((user) => (
+                  <TableRow key={user.id}>
                     <TableCell>
-                        <Badge variant="destructive" className="text-xs">{report.reason}</Badge>
+                      <div className="font-medium">{user.name}</div>
+                      <div className="text-sm text-muted-foreground">{user.age} years old</div>
                     </TableCell>
-                    <TableCell className="text-right text-muted-foreground">{report.date}</TableCell>
+                    <TableCell className="text-right text-muted-foreground">{user.location}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

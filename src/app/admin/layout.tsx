@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from 'react';
+import React, { useState, useEffect, useCallback, createContext } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { AuthProvider, useAuth } from '@/hooks/use-auth';
+import { AuthContext, useAuth, AUTH_TOKEN_KEY, type AuthContextType } from '@/hooks/use-auth';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarHeader, SidebarContent, SidebarTrigger, SidebarFooter } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { Icons } from '@/components/Icons';
@@ -10,6 +10,49 @@ import AdminNav from '@/components/AdminNav';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+
+const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      if (token === 'true') {
+        setIsAuthenticated(true);
+      }
+    } catch (error) {
+      console.error("Could not access localStorage:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const login = useCallback((callback?: () => void) => {
+    try {
+      localStorage.setItem(AUTH_TOKEN_KEY, 'true');
+    } catch (error) {
+      console.error("Could not access localStorage:", error);
+    }
+    setIsAuthenticated(true);
+    if (callback) callback();
+  }, []);
+
+  const logout = useCallback(() => {
+    try {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    } catch (error) {
+      console.error("Could not access localStorage:", error);
+    }
+    setIsAuthenticated(false);
+    router.push('/admin/login');
+  }, [router]);
+  
+  const value: AuthContextType = { isAuthenticated, login, logout, isLoading };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
 
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {

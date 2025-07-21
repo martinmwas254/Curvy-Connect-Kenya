@@ -16,8 +16,6 @@ export default function AdminNav() {
   const navItems = [
     { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/users", label: "Users", icon: Users },
-    { href: "/admin/reports", label: "Reports", icon: ShieldAlert },
-    { href: "/admin/messages", label: "Messages", icon: MessageSquare },
   ]
 
   return (
@@ -26,7 +24,7 @@ export default function AdminNav() {
         <SidebarMenuItem key={item.href}>
           <Link href={item.href} passHref legacyBehavior>
             <SidebarMenuButton
-              isActive={pathname === item.href}
+              isActive={pathname.startsWith(item.href)}
               tooltip={item.label}
             >
               <item.icon />
