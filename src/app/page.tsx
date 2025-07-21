@@ -117,7 +117,6 @@ export default function LandingPage() {
           <div className="flex justify-center gap-4 mt-4">
             <Link href="#" className="hover:text-primary">Terms of Service</Link>
             <Link href="#" className="hover:text-primary">Privacy Policy</Link>
-            <Link href="/admin/login" className="hover:text-primary">Admin</Link>
           </div>
         </div>
       </footer>
