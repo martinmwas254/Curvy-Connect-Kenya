@@ -1,15 +1,19 @@
 
 "use client"
 
+import { useState, useRef, ChangeEvent } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
+import { Camera } from "lucide-react"
 
 export default function AdminProfilePage() {
   const { toast } = useToast()
+  const [profileImage, setProfileImage] = useState("https://placehold.co/100x100")
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleUpdate = (e: React.FormEvent) => {
     e.preventDefault()
@@ -19,6 +23,26 @@ export default function AdminProfilePage() {
     })
   }
 
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImage(reader.result as string);
+        toast({
+            title: "Profile Picture Selected",
+            description: "Click 'Update Profile' to save your new picture.",
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
+
   return (
     <div className="space-y-8">
       <Card>
@@ -27,10 +51,22 @@ export default function AdminProfilePage() {
           <CardDescription>View and manage your admin account details.</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center gap-6">
-          <Avatar className="h-24 w-24">
-            <AvatarImage src="https://placehold.co/100x100" alt="Admin" data-ai-hint="person avatar" />
-            <AvatarFallback>A</AvatarFallback>
-          </Avatar>
+          <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
+            <Avatar className="h-24 w-24">
+              <AvatarImage src={profileImage} alt="Admin" data-ai-hint="person avatar" />
+              <AvatarFallback>A</AvatarFallback>
+            </Avatar>
+             <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                <Camera className="h-8 w-8 text-white" />
+            </div>
+            <Input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleImageChange}
+                className="hidden" 
+                accept="image/*"
+            />
+          </div>
           <div className="grid gap-1">
             <h2 className="text-2xl font-bold font-headline">Admin User</h2>
             <p className="text-muted-foreground">admin@curvyconnect.co.ke</p>
