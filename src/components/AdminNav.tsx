@@ -9,13 +9,14 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar"
-import { LayoutDashboard, Users, ShieldAlert, MessageSquare } from "lucide-react"
+import { LayoutDashboard, Users, UserCircle } from "lucide-react"
 
 export default function AdminNav() {
   const pathname = usePathname()
   const navItems = [
     { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/users", label: "Users", icon: Users },
+    { href: "/admin/profile", label: "Profile", icon: UserCircle },
   ]
 
   return (
