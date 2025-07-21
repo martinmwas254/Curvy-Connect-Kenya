@@ -5,6 +5,7 @@ import { Heart, Users, ShieldCheck } from 'lucide-react';
 import { Icons } from '@/components/Icons';
 import MainNav from '@/components/MainNav';
 import Image from 'next/image';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function LandingPage() {
   return (
@@ -14,7 +15,13 @@ export default function LandingPage() {
           <Icons.logo className="h-8 w-8 text-primary" />
           <span className="font-bold text-xl font-headline">Curvy Connect Kenya</span>
         </Link>
-        <MainNav />
+        <div className="flex items-center gap-2">
+          <MainNav />
+          <Button asChild variant="outline">
+             <Link href="/admin/login">Admin</Link>
+          </Button>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="flex-1">
@@ -117,7 +124,6 @@ export default function LandingPage() {
           <div className="flex justify-center gap-4 mt-4">
             <Link href="#" className="hover:text-primary">Terms of Service</Link>
             <Link href="#" className="hover:text-primary">Privacy Policy</Link>
-            <Link href="/admin/login" className="hover:text-primary">Admin Login</Link>
           </div>
         </div>
       </footer>

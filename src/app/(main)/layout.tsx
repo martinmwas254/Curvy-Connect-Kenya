@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Icons } from '@/components/Icons';
 import MainNav from '@/components/MainNav';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Button } from '@/components/ui/button';
 
 export default function MainLayout({
   children,
@@ -15,7 +17,10 @@ export default function MainLayout({
             <Icons.logo className="h-8 w-8 text-primary" />
             <span className="font-bold text-xl font-headline">Curvy Connect Kenya</span>
           </Link>
-          <MainNav />
+          <div className="flex items-center gap-2">
+            <MainNav />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="flex-1">{children}</main>

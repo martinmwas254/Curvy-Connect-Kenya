@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { ThemeToggle } from "./ThemeToggle";
 
 export default function MainNav() {
   const pathname = usePathname();
@@ -29,7 +28,6 @@ export default function MainNav() {
       <Button asChild>
         <Link href="#">Join Now</Link>
       </Button>
-      <ThemeToggle />
     </nav>
   );
 }
