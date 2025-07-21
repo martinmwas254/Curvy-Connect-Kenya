@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { UserAuthProvider } from '@/hooks/use-user-auth.tsx';
 
 export const metadata: Metadata = {
   title: 'Curvy Connect Kenya',
@@ -27,8 +28,10 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
         >
-          {children}
-          <Toaster />
+          <UserAuthProvider>
+            {children}
+            <Toaster />
+          </UserAuthProvider>
         </ThemeProvider>
       </body>
     </html>

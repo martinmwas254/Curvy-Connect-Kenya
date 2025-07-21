@@ -1,12 +1,18 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
+import { useUserAuth } from "@/hooks/use-user-auth.tsx";
+import { LogOut } from "lucide-react";
+
 
 export default function MainNav() {
   const pathname = usePathname();
+  const { isAuthenticated, logout } = useUserAuth();
+  
   const navItems = [
     { href: "/browse", label: "Browse" },
   ];
@@ -25,9 +31,28 @@ export default function MainNav() {
           {item.label}
         </Link>
       ))}
-      <Button asChild>
-        <Link href="#">Join Now</Link>
-      </Button>
+
+      {isAuthenticated ? (
+        <>
+            <Button asChild variant="ghost">
+                <Link href="/dashboard">Dashboard</Link>
+            </Button>
+            <Button variant="outline" size="icon" onClick={logout}>
+                <LogOut className="h-4 w-4" />
+                <span className="sr-only">Logout</span>
+            </Button>
+        </>
+      ) : (
+        <>
+            <Button asChild variant="ghost">
+                <Link href="/login">Login</Link>
+            </Button>
+            <Button asChild>
+                <Link href="/signup">Sign Up</Link>
+            </Button>
+        </>
+      )}
+
     </nav>
   );
 }

@@ -1,8 +1,10 @@
+
+"use client";
+
 import Link from 'next/link';
 import { Icons } from '@/components/Icons';
 import MainNav from '@/components/MainNav';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Button } from '@/components/ui/button';
 
 export default function MainLayout({
   children,
