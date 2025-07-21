@@ -10,6 +10,7 @@ import AdminNav from '@/components/AdminNav';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -98,8 +99,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             </Sidebar>
             <SidebarInset>
                 <header className="flex items-center justify-between p-4 border-b">
-                    <SidebarTrigger />
-                    <h1 className="text-xl font-semibold capitalize">{pathname.split('/').pop()?.replace('-', ' ')}</h1>
+                    <div className="flex items-center gap-2">
+                        <SidebarTrigger />
+                        <h1 className="text-xl font-semibold capitalize">{pathname.split('/').pop()?.replace('-', ' ')}</h1>
+                    </div>
+                    <ThemeToggle />
                 </header>
                 <div className="p-4 md:p-6 lg:p-8">
                     {children}
