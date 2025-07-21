@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { SendHorizonal, Search } from "lucide-react";
+import { SendHorizonal, Search, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { mockConversations, mockUsers } from "@/lib/mockdata";
 import type { Conversation, Message } from "@/lib/mockdata";
@@ -17,15 +17,20 @@ export default function MessagesPage() {
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(conversations[0] || null);
   const [newMessage, setNewMessage] = useState("");
 
-  const handleSendMessage = (e: React.FormEvent) => {
+  const handleSendMessage = (e: React.FormEvent, type: 'text' | 'audio' = 'text') => {
     e.preventDefault();
-    if (!newMessage.trim() || !selectedConversation) return;
+    if (type === 'text' && !newMessage.trim()) return;
+    if (!selectedConversation) return;
 
     const message: Message = {
       id: selectedConversation.messages.length + 1,
       sender: "Me",
-      text: newMessage,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      type: type,
+      ...(type === 'text' 
+          ? { text: newMessage }
+          : { audioUrl: "/placeholder-audio.mp3" } // Placeholder for a real audio file URL
+      ),
     };
 
     const updatedConversation = {
@@ -37,7 +42,9 @@ export default function MessagesPage() {
 
     setConversations(conversations.map(c => c.id === updatedConversation.id ? updatedConversation : c));
 
-    setNewMessage("");
+    if (type === 'text') {
+        setNewMessage("");
+    }
   };
   
   const getUserById = (id: number) => mockUsers.find(u => u.id === id);
@@ -74,7 +81,9 @@ export default function MessagesPage() {
                             </Avatar>
                             <div className="flex-1 overflow-hidden">
                                 <p className="font-semibold truncate">{user.name}</p>
-                                <p className="text-sm text-muted-foreground truncate">{lastMessage?.text}</p>
+                                <p className="text-sm text-muted-foreground truncate">
+                                  {lastMessage?.type === 'audio' ? 'Voice message' : lastMessage?.text}
+                                </p>
                             </div>
                             <span className="text-xs text-muted-foreground">{lastMessage?.timestamp}</span>
                         </div>
@@ -118,7 +127,11 @@ export default function MessagesPage() {
                             ? "bg-primary text-primary-foreground rounded-br-none"
                             : "bg-background text-foreground rounded-bl-none shadow-sm"
                         )}>
-                          <p>{msg.text}</p>
+                           {msg.type === 'text' ? (
+                                <p>{msg.text}</p>
+                            ) : (
+                                <audio controls src={msg.audioUrl} className="w-full h-10"></audio>
+                            )}
                            <p className={cn("text-xs mt-1", msg.sender === "Me" ? "text-primary-foreground/70" : "text-muted-foreground/70")}>{msg.timestamp}</p>
                         </div>
                          {msg.sender === 'Me' && (
@@ -134,7 +147,7 @@ export default function MessagesPage() {
 
                 {/* Message Input */}
                 <div className="p-4 border-t bg-background">
-                  <form className="flex items-center gap-4" onSubmit={handleSendMessage}>
+                  <form className="flex items-center gap-4" onSubmit={(e) => handleSendMessage(e, 'text')}>
                     <Input
                       value={newMessage}
                       onChange={(e) => setNewMessage(e.target.value)}
@@ -142,6 +155,10 @@ export default function MessagesPage() {
                       className="h-12 text-base"
                       autoComplete="off"
                     />
+                    <Button type="button" size="icon" className="h-12 w-12 flex-shrink-0" onClick={(e) => handleSendMessage(e, 'audio')}>
+                        <Mic />
+                        <span className="sr-only">Record voice note</span>
+                    </Button>
                     <Button type="submit" size="icon" className="h-12 w-12 flex-shrink-0" disabled={!newMessage.trim()}>
                       <SendHorizonal />
                       <span className="sr-only">Send</span>
