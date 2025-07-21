@@ -17,9 +17,6 @@ export default function LandingPage() {
         </Link>
         <div className="flex items-center gap-2">
           <MainNav />
-          <Button asChild variant="outline">
-             <Link href="/admin/login">Admin</Link>
-          </Button>
           <ThemeToggle />
         </div>
       </header>
@@ -32,7 +29,7 @@ export default function LandingPage() {
               <span className="text-primary">Connect with Confidence.</span>
             </h1>
             <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-              Welcome to Kenya&apos;s most vibrant community for curvy singles.
+              Welcome to Kenya's most vibrant community for curvy singles.
               Embrace who you are and find meaningful connections.
             </p>
             <div className="mt-8 flex justify-center gap-4">
