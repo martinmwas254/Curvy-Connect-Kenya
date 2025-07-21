@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { mockUsers } from '@/lib/mockdata';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -47,8 +49,10 @@ export default function ProfilePage() {
         </div>
         <CardContent className="pt-20 px-8 pb-8">
             <div className="flex justify-end gap-2">
-                <Button>
+                <Button asChild>
+                  <Link href="/messages">
                     <MessageSquare className="mr-2 h-4 w-4" /> Message
+                  </Link>
                 </Button>
                  <Button variant="secondary">
                     <Heart className="mr-2 h-4 w-4" /> Like
