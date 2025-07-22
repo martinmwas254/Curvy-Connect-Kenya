@@ -56,7 +56,7 @@ export default function AppearanceSettingsPage() {
                 title: "Appearance Updated",
                 description: "Your chat wallpaper has been changed.",
             });
-            router.back();
+            router.push('/dashboard');
         } catch (error) {
             console.error("Could not access localStorage:", error);
             toast({
