@@ -16,7 +16,7 @@ export default function SettingsPage() {
     {
       title: "Appearance Settings",
       description: "Change your background wallpaper and theme.",
-      href: "/profile/9", // Linking to profile page where this can be edited
+      href: "/dashboard/settings/appearance", // Updated href
       icon: Palette,
     }
   ];

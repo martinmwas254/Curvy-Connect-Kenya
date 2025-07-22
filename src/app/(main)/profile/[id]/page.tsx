@@ -30,7 +30,6 @@ export default function ProfilePage() {
 
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const bgFileInputRef = useRef<HTMLInputElement>(null);
 
   if (!user) {
     return (
@@ -102,21 +101,6 @@ export default function ProfilePage() {
       reader.readAsDataURL(file);
     }
   };
-  
-  const handleBgImageChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setBackgroundImage(reader.result as string);
-        toast({
-            title: "New background picture selected",
-            description: "Click 'Save Changes' to update your background picture.",
-        });
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
   const handleAvatarClick = () => {
     if (isEditing) {
@@ -137,21 +121,6 @@ export default function ProfilePage() {
       <Card className="overflow-hidden shadow-2xl">
         <div className="relative h-64 md:h-80 w-full bg-secondary group">
           <Image src={backgroundImage} alt={user.name} layout="fill" objectFit="cover" className="opacity-50" data-ai-hint="background pattern" />
-           {isEditing && (
-              <div className="absolute top-4 right-4 z-10">
-                <Button variant="outline" onClick={() => bgFileInputRef.current?.click()}>
-                  <Camera className="mr-2 h-4 w-4"/>
-                  Change Background
-                </Button>
-                <Input 
-                  type="file" 
-                  ref={bgFileInputRef} 
-                  onChange={handleBgImageChange}
-                  className="hidden" 
-                  accept="image/*"
-                />
-              </div>
-           )}
            <div className="absolute bottom-[-50px] left-8 flex items-end gap-4">
              <div 
                 className={`h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg relative group ${isEditing ? 'cursor-pointer' : ''}`}
