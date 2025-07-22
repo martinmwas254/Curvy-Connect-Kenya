@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,13 +16,26 @@ import Link from 'next/link';
 
 // Assuming the logged in user is Alekie with ID 9
 const LOGGED_IN_USER_ID = 9;
+const CHAT_BG_KEY = 'chat-background-image';
 
 export default function MessagesPage() {
     const [conversations, setConversations] = useState(mockConversations);
     const [selectedConversationId, setSelectedConversationId] = useState<number | null>(conversations.length > 0 ? conversations[0].id : null);
     const [newMessage, setNewMessage] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
+    const [chatBackground, setChatBackground] = useState<string | null>(null);
     const router = useRouter();
+
+    useEffect(() => {
+        try {
+            const storedBg = localStorage.getItem(CHAT_BG_KEY);
+            if (storedBg) {
+                setChatBackground(storedBg);
+            }
+        } catch (error) {
+            console.error("Could not access localStorage:", error);
+        }
+    }, []);
 
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
     const otherUser = selectedConversation ? mockUsers.find(u => u.id === selectedConversation.userId) : null;
@@ -123,25 +136,30 @@ export default function MessagesPage() {
                                 </Button>
                             </div>
 
-                            <ScrollArea className="flex-1 bg-secondary/30 p-4">
-                               <div className="flex flex-col gap-4">
-                                 {selectedConversation.messages.map(msg => (
-                                     <div key={msg.id} className={cn("flex items-end gap-2", msg.senderId === LOGGED_IN_USER_ID ? "justify-end" : "justify-start")}>
-                                         {msg.senderId !== LOGGED_IN_USER_ID && <Avatar className="h-8 w-8"><AvatarImage src={otherUser.imageUrl} /></Avatar>}
-                                         <div className={cn(
-                                             "max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-2xl",
-                                             msg.senderId === LOGGED_IN_USER_ID 
-                                                ? "bg-primary text-primary-foreground rounded-br-none" 
-                                                : "bg-background text-foreground rounded-bl-none border"
-                                         )}>
-                                            <p>{msg.text}</p>
-                                            <span className="text-xs opacity-70 mt-1 block text-right">{msg.timestamp}</span>
+                            <div className="flex-1 bg-secondary/30 relative">
+                                {chatBackground && (
+                                    <Image src={chatBackground} alt="Chat background" layout="fill" objectFit="cover" className="opacity-20" />
+                                )}
+                                <ScrollArea className="absolute inset-0 p-4">
+                                   <div className="flex flex-col gap-4">
+                                     {selectedConversation.messages.map(msg => (
+                                         <div key={msg.id} className={cn("flex items-end gap-2", msg.senderId === LOGGED_IN_USER_ID ? "justify-end" : "justify-start")}>
+                                             {msg.senderId !== LOGGED_IN_USER_ID && <Avatar className="h-8 w-8"><AvatarImage src={otherUser.imageUrl} /></Avatar>}
+                                             <div className={cn(
+                                                 "max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-2xl z-10",
+                                                 msg.senderId === LOGGED_IN_USER_ID 
+                                                    ? "bg-primary text-primary-foreground rounded-br-none" 
+                                                    : "bg-background text-foreground rounded-bl-none border"
+                                             )}>
+                                                <p>{msg.text}</p>
+                                                <span className="text-xs opacity-70 mt-1 block text-right">{msg.timestamp}</span>
+                                             </div>
+                                             {msg.senderId === LOGGED_IN_USER_ID && <Avatar className="h-8 w-8"><AvatarImage src={mockUsers.find(u => u.id === LOGGED_IN_USER_ID)?.imageUrl} /></Avatar>}
                                          </div>
-                                         {msg.senderId === LOGGED_IN_USER_ID && <Avatar className="h-8 w-8"><AvatarImage src={mockUsers.find(u => u.id === LOGGED_IN_USER_ID)?.imageUrl} /></Avatar>}
-                                     </div>
-                                 ))}
-                               </div>
-                            </ScrollArea>
+                                     ))}
+                                   </div>
+                                </ScrollArea>
+                            </div>
 
                             <div className="p-4 border-t bg-background">
                                 <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
