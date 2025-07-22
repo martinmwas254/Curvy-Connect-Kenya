@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useUserAuth } from "@/hooks/use-user-auth.tsx";
-import { LogOut } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 
 
 export default function MainNav() {
@@ -39,6 +39,12 @@ export default function MainNav() {
         <>
             <Button asChild variant="ghost">
                 <Link href="/dashboard">Dashboard</Link>
+            </Button>
+            <Button asChild variant="ghost" size="icon">
+                <Link href="/dashboard/settings">
+                    <Settings className="h-5 w-5" />
+                    <span className="sr-only">Settings</span>
+                </Link>
             </Button>
             <Button variant="outline" size="icon" onClick={logout}>
                 <LogOut className="h-4 w-4" />
