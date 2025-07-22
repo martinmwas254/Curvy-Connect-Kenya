@@ -10,6 +10,7 @@ import { Camera, MessageSquare, Sun, Moon, Laptop } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 const CHAT_BG_KEY = 'chat-background-image';
 const DEFAULT_BG = 'https://placehold.co/800x400';
@@ -17,6 +18,7 @@ const DEFAULT_BG = 'https://placehold.co/800x400';
 export default function AppearanceSettingsPage() {
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
+    const router = useRouter();
 
     const [chatWallpaper, setChatWallpaper] = useState(DEFAULT_BG);
     const wallpaperInputRef = useRef<HTMLInputElement>(null);
@@ -54,6 +56,7 @@ export default function AppearanceSettingsPage() {
                 title: "Appearance Updated",
                 description: "Your chat wallpaper has been changed.",
             });
+            router.back();
         } catch (error) {
             console.error("Could not access localStorage:", error);
             toast({
