@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { MapPin, Heart, Flag, Edit, Save, XCircle, Camera } from 'lucide-react';
+import { MapPin, Heart, Flag, Edit, Save, XCircle, Camera, MessageSquare } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
@@ -196,6 +196,9 @@ export default function ProfilePage() {
                     <>
                         <Button variant="outline" onClick={handleEditToggle}>
                             <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                        </Button>
+                        <Button>
+                            <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Button>
                         <Button variant="secondary">
                             <Heart className="mr-2 h-4 w-4" /> Like

@@ -15,21 +15,24 @@ export default function MainNav() {
   
   const navItems = [
     { href: "/browse", label: "Browse" },
+    { href: "/messages", label: "Messages" },
   ];
 
   return (
     <nav className="flex items-center gap-4 lg:gap-6">
       {navItems.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className={cn(
-            "text-sm font-medium transition-colors hover:text-primary",
-            pathname === item.href ? "text-primary" : "text-muted-foreground"
-          )}
-        >
-          {item.label}
-        </Link>
+         (item.href === "/messages" && !isAuthenticated) ? null : (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "text-sm font-medium transition-colors hover:text-primary",
+                pathname === item.href ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              {item.label}
+            </Link>
+         )
       ))}
 
       {isAuthenticated ? (

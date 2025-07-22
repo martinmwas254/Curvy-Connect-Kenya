@@ -9,6 +9,19 @@ export type UserProfile = {
   interests: string[];
 };
 
+export type Message = {
+    id: number;
+    senderId: number;
+    text: string;
+    timestamp: string;
+};
+
+export type Conversation = {
+    id: number;
+    userId: number; // The ID of the other user in the conversation
+    messages: Message[];
+};
+
 export const allInterests: string[] = [
     'Art', 'Travel', 'Cooking', 'Music', 'Reading', 'Beach', 'Dining', 'Movies',
     'Hiking', 'Nature', 'Photography', 'Animals', 'Tech', 'Business', 'Fitness',
@@ -99,6 +112,28 @@ export const mockUsers: UserProfile[] = [
     imageUrl: 'https://placehold.co/400x400',
     interests: ['Coding', 'Hiking', 'Coffee', 'Photography'],
   },
+];
+
+// Logged in user is Alekie (id: 9)
+export const mockConversations: Conversation[] = [
+    {
+        id: 1,
+        userId: 1, // Asha
+        messages: [
+            { id: 1, senderId: 1, text: "Hey! I saw we both love art. Your profile is really cool.", timestamp: "10:00 AM" },
+            { id: 2, senderId: 9, text: "Hey Asha! Thanks, you too. That's awesome, we should definitely talk more about it.", timestamp: "10:02 AM" },
+        ]
+    },
+    {
+        id: 2,
+        userId: 3, // Wanjiku
+        messages: [
+            { id: 1, senderId: 3, text: "Hi Alekie! Your photos are amazing. Do you do photography professionally?", timestamp: "Yesterday" },
+            { id: 2, senderId: 9, text: "Hi Wanjiku! Thank you! Just a hobby for now, but I'm passionate about it.", timestamp: "Yesterday" },
+            { id: 3, senderId: 3, text: "That's really impressive. We should go on a photo walk sometime.", timestamp: "Yesterday" },
+             { id: 4, senderId: 9, text: "I would love that! Let's plan something.", timestamp: "Yesterday" },
+        ]
+    }
 ];
 
 

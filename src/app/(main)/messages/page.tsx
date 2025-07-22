@@ -1,20 +1,162 @@
+
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { mockConversations, mockUsers, Message } from '@/lib/mockdata';
+import { cn } from '@/lib/utils';
+import { Send, Search, ArrowLeft } from 'lucide-react';
+
+// Assuming the logged in user is Alekie with ID 9
+const LOGGED_IN_USER_ID = 9;
 
 export default function MessagesPage() {
-  return (
-    <div className="container mx-auto py-8">
-        <Card className="w-full max-w-3xl mx-auto">
-            <CardHeader>
-                <CardTitle>Messages</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p className="text-muted-foreground">
-                    The messaging feature has been removed.
-                </p>
-            </CardContent>
-        </Card>
-    </div>
-  );
+    const [conversations, setConversations] = useState(mockConversations);
+    const [selectedConversationId, setSelectedConversationId] = useState<number | null>(conversations.length > 0 ? conversations[0].id : null);
+    const [newMessage, setNewMessage] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+    const router = useRouter();
+
+    const selectedConversation = conversations.find(c => c.id === selectedConversationId);
+    const otherUser = selectedConversation ? mockUsers.find(u => u.id === selectedConversation.userId) : null;
+
+    const handleSendMessage = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!newMessage.trim() || !selectedConversation) return;
+
+        const message: Message = {
+            id: Date.now(),
+            senderId: LOGGED_IN_USER_ID,
+            text: newMessage,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+
+        const updatedConversations = conversations.map(c => 
+            c.id === selectedConversationId 
+                ? { ...c, messages: [...c.messages, message] }
+                : c
+        );
+        
+        setConversations(updatedConversations);
+        setNewMessage('');
+    };
+    
+    const filteredConversations = conversations.filter(convo => {
+        const user = mockUsers.find(u => u.id === convo.userId);
+        return user?.name.toLowerCase().includes(searchTerm.toLowerCase());
+    })
+
+    return (
+        <div className="container mx-auto h-[calc(100vh-10rem)] py-4">
+            <Card className="h-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl">
+                <div className={cn("border-r flex flex-col", selectedConversation ? "hidden md:flex" : "flex")}>
+                    <div className="p-4 border-b">
+                        <h2 className="text-2xl font-bold font-headline">Chats</h2>
+                        <div className="mt-4 relative">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input 
+                                placeholder="Search chats..." 
+                                className="pl-10"
+                                value={searchTerm}
+                                onChange={e => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                    </div>
+                    <ScrollArea className="flex-1">
+                        {filteredConversations.map(convo => {
+                            const user = mockUsers.find(u => u.id === convo.userId);
+                            const lastMessage = convo.messages[convo.messages.length - 1];
+                            if (!user) return null;
+                            return (
+                                <div 
+                                    key={convo.id} 
+                                    className={cn(
+                                        "flex items-center gap-4 p-4 cursor-pointer hover:bg-secondary",
+                                        selectedConversationId === convo.id && "bg-secondary"
+                                    )}
+                                    onClick={() => setSelectedConversationId(convo.id)}
+                                >
+                                    <Avatar className="h-12 w-12">
+                                        <AvatarImage src={user.imageUrl} alt={user.name} />
+                                        <AvatarFallback>{user.name[0]}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1 truncate">
+                                        <p className="font-semibold">{user.name}</p>
+                                        <p className="text-sm text-muted-foreground truncate">{lastMessage.text}</p>
+                                    </div>
+                                    <span className="text-xs text-muted-foreground">{lastMessage.timestamp}</span>
+                                </div>
+                            )
+                        })}
+                    </ScrollArea>
+                </div>
+                
+                <div className={cn("md:col-span-2 lg:col-span-3 flex flex-col h-full", selectedConversation ? "flex" : "hidden md:flex")}>
+                    {selectedConversation && otherUser ? (
+                        <>
+                            <div className="p-4 border-b flex items-center gap-4">
+                                <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSelectedConversationId(null)}>
+                                    <ArrowLeft />
+                                </Button>
+                                <Avatar>
+                                    <AvatarImage src={otherUser.imageUrl} alt={otherUser.name}/>
+                                    <AvatarFallback>{otherUser.name[0]}</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <h3 className="text-lg font-bold cursor-pointer" onClick={() => router.push(`/profile/${otherUser.id}`)}>{otherUser.name}</h3>
+                                    <p className="text-sm text-muted-foreground">Online</p>
+                                </div>
+                            </div>
+
+                            <ScrollArea className="flex-1 bg-secondary/30 p-4">
+                               <div className="flex flex-col gap-4">
+                                 {selectedConversation.messages.map(msg => (
+                                     <div key={msg.id} className={cn("flex items-end gap-2", msg.senderId === LOGGED_IN_USER_ID ? "justify-end" : "justify-start")}>
+                                         {msg.senderId !== LOGGED_IN_USER_ID && <Avatar className="h-8 w-8"><AvatarImage src={otherUser.imageUrl} /></Avatar>}
+                                         <div className={cn(
+                                             "max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-2xl",
+                                             msg.senderId === LOGGED_IN_USER_ID 
+                                                ? "bg-primary text-primary-foreground rounded-br-none" 
+                                                : "bg-background text-foreground rounded-bl-none border"
+                                         )}>
+                                            <p>{msg.text}</p>
+                                            <span className="text-xs opacity-70 mt-1 block text-right">{msg.timestamp}</span>
+                                         </div>
+                                         {msg.senderId === LOGGED_IN_USER_ID && <Avatar className="h-8 w-8"><AvatarImage src={mockUsers.find(u => u.id === LOGGED_IN_USER_ID)?.imageUrl} /></Avatar>}
+                                     </div>
+                                 ))}
+                               </div>
+                            </ScrollArea>
+
+                            <div className="p-4 border-t bg-background">
+                                <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
+                                    <Input 
+                                        placeholder="Type your message..." 
+                                        className="h-12 text-base"
+                                        value={newMessage}
+                                        onChange={(e) => setNewMessage(e.target.value)}
+                                    />
+                                    <Button type="submit" size="icon" className="h-12 w-12 flex-shrink-0">
+                                        <Send className="h-6 w-6"/>
+                                    </Button>
+                                </form>
+                            </div>
+                        </>
+                    ) : (
+                        <div className="flex-1 flex flex-col items-center justify-center text-center p-4">
+                            <Image src="https://placehold.co/300x300" alt="Chat" width={300} height={300} data-ai-hint="chat illustration" />
+                            <h2 className="text-2xl font-bold font-headline mt-4">Select a chat to start messaging</h2>
+                            <p className="text-muted-foreground mt-2">You can start a new conversation by visiting a user's profile.</p>
+                        </div>
+                    )}
+                </div>
+            </Card>
+        </div>
+    );
 }
