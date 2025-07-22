@@ -11,7 +11,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { mockConversations, mockUsers, Message } from '@/lib/mockdata';
 import { cn } from '@/lib/utils';
-import { Send, Search, ArrowLeft } from 'lucide-react';
+import { Send, Search, ArrowLeft, Settings } from 'lucide-react';
+import Link from 'next/link';
 
 // Assuming the logged in user is Alekie with ID 9
 const LOGGED_IN_USER_ID = 9;
@@ -57,7 +58,15 @@ export default function MessagesPage() {
             <Card className="h-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl">
                 <div className={cn("border-r flex flex-col", selectedConversation ? "hidden md:flex" : "flex")}>
                     <div className="p-4 border-b">
-                        <h2 className="text-2xl font-bold font-headline">Chats</h2>
+                        <div className="flex justify-between items-center">
+                            <h2 className="text-2xl font-bold font-headline">Chats</h2>
+                             <Button asChild variant="ghost" size="icon">
+                                <Link href="/dashboard/settings">
+                                    <Settings className="h-5 w-5" />
+                                    <span className="sr-only">Settings</span>
+                                </Link>
+                            </Button>
+                        </div>
                         <div className="mt-4 relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                             <Input 
