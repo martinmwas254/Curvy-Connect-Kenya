@@ -60,12 +60,6 @@ export default function MessagesPage() {
                     <div className="p-4 border-b">
                         <div className="flex justify-between items-center">
                             <h2 className="text-2xl font-bold font-headline">Chats</h2>
-                             <Button asChild variant="ghost" size="icon">
-                                <Link href="/dashboard/settings">
-                                    <Settings className="h-5 w-5" />
-                                    <span className="sr-only">Settings</span>
-                                </Link>
-                            </Button>
                         </div>
                         <div className="mt-4 relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -117,10 +111,16 @@ export default function MessagesPage() {
                                     <AvatarImage src={otherUser.imageUrl} alt={otherUser.name}/>
                                     <AvatarFallback>{otherUser.name[0]}</AvatarFallback>
                                 </Avatar>
-                                <div>
+                                <div className="flex-1">
                                     <h3 className="text-lg font-bold cursor-pointer" onClick={() => router.push(`/profile/${otherUser.id}`)}>{otherUser.name}</h3>
                                     <p className="text-sm text-muted-foreground">Online</p>
                                 </div>
+                                 <Button asChild variant="ghost" size="icon">
+                                    <Link href="/dashboard/settings">
+                                        <Settings className="h-5 w-5" />
+                                        <span className="sr-only">Settings</span>
+                                    </Link>
+                                </Button>
                             </div>
 
                             <ScrollArea className="flex-1 bg-secondary/30 p-4">
