@@ -1,52 +1,47 @@
 
+"use client";
+
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+import { ChevronRight, UserCog } from "lucide-react";
 
 export default function SettingsPage() {
+  const settingsOptions = [
+    {
+      title: "Account Settings",
+      description: "Manage your personal information and password.",
+      href: "/dashboard/settings/account",
+      icon: UserCog,
+    },
+    // Add more settings options here in the future
+  ];
+
   return (
     <div className="max-w-2xl mx-auto space-y-8">
         <div>
             <h1 className="text-3xl font-bold font-headline">Settings</h1>
-            <p className="text-muted-foreground">Manage your account settings.</p>
+            <p className="text-muted-foreground">Choose a category to manage your settings.</p>
         </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Manage Account</CardTitle>
-          <CardDescription>Update your personal details and manage your account.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form className="space-y-6">
-            <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
-                  <Input id="email" type="email" defaultValue="user@example.com" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">New Password</Label>
-                  <Input id="password" type="password" placeholder="••••••••" />
-                </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="confirm-password">Confirm New Password</Label>
-                  <Input id="confirm-password" type="password" placeholder="••••••••" />
-                </div>
-                <Button type="submit">Update Information</Button>
-            </div>
-            
-            <Separator />
-
-            <div className="space-y-4">
-                <h3 className="text-lg font-medium text-destructive">Delete Account</h3>
-                 <p className="text-sm text-muted-foreground">
-                    Permanently delete your account and all associated data. This action is irreversible. Please be certain before proceeding.
-                </p>
-                <Button variant="destructive">Delete My Account</Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+        <Card>
+            <CardContent className="p-0">
+               <ul className="divide-y">
+                    {settingsOptions.map((option) => (
+                        <li key={option.href}>
+                            <Link href={option.href} className="flex items-center justify-between p-6 hover:bg-secondary">
+                                <div className="flex items-center gap-4">
+                                    <option.icon className="h-8 w-8 text-primary" />
+                                    <div>
+                                        <h2 className="font-semibold">{option.title}</h2>
+                                        <p className="text-sm text-muted-foreground">{option.description}</p>
+                                    </div>
+                                </div>
+                                <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                            </Link>
+                        </li>
+                    ))}
+               </ul>
+            </CardContent>
+        </Card>
     </div>
   );
 }
