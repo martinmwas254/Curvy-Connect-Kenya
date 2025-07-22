@@ -1,14 +1,14 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef, ChangeEvent } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { mockUsers, allInterests, type UserProfile } from '@/lib/mockdata';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { MapPin, Heart, Flag, Edit, Save, XCircle } from 'lucide-react';
+import { MapPin, Heart, Flag, Edit, Save, XCircle, Camera } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
 
@@ -23,6 +23,8 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [user, setUser] = useState<UserProfile | undefined>(currentUser);
   const [selectedInterests, setSelectedInterests] = useState<string[]>(currentUser?.interests || []);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!user) {
     return (
@@ -43,17 +45,23 @@ export default function ProfilePage() {
   
   const handleSave = () => {
     // In a real app, you would send this data to your backend
-    const updatedUser = { ...user, interests: selectedInterests };
+    const updatedUser: UserProfile = { 
+        ...user, 
+        interests: selectedInterests,
+        imageUrl: profileImage || user.imageUrl
+    };
     setUser(updatedUser); // Update local state to reflect changes
+    setProfileImage(null);
     setIsEditing(false);
     toast({
         title: "Profile Saved",
-        description: "Your interests have been updated successfully.",
+        description: "Your changes have been updated successfully.",
     });
   };
 
   const handleCancel = () => {
     setSelectedInterests(user.interests); // Reset to original interests
+    setProfileImage(null);
     setIsEditing(false);
   };
   
@@ -64,15 +72,47 @@ export default function ProfilePage() {
     );
   };
 
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    if(isEditing) {
+        fileInputRef.current?.click();
+    }
+  };
+
   return (
     <div className="container mx-auto max-w-4xl py-8">
       <Card className="overflow-hidden shadow-2xl">
         <div className="relative h-64 md:h-80 w-full bg-secondary">
-          <Image src={user.imageUrl} alt={user.name} layout="fill" objectFit="cover" className="opacity-50" data-ai-hint="background pattern" />
+          <Image src={profileImage || user.imageUrl} alt={user.name} layout="fill" objectFit="cover" className="opacity-50" data-ai-hint="background pattern" />
            <div className="absolute bottom-[-50px] left-8">
-             <div className="h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg">
-                <Image src={user.imageUrl} alt={user.name} width={160} height={160} objectFit="cover" data-ai-hint="profile photo" />
+             <div 
+                className={cn("h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg relative group", { "cursor-pointer": isEditing})} 
+                onClick={handleAvatarClick}
+              >
+                <Image src={profileImage || user.imageUrl} alt={user.name} width={160} height={160} objectFit="cover" data-ai-hint="profile photo" />
+                 {isEditing && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Camera className="h-8 w-8 text-white" />
+                    </div>
+                 )}
              </div>
+             <Input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleImageChange}
+                className="hidden" 
+                accept="image/*"
+            />
            </div>
         </div>
         <CardContent className="pt-20 px-8 pb-8">
