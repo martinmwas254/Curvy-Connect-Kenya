@@ -7,9 +7,8 @@ import { mockUsers } from '@/lib/mockdata';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { MapPin, Heart, Flag, Edit, Camera, X } from 'lucide-react';
+import { MapPin, Heart, Flag } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { useState, useRef, ChangeEvent } from 'react';
 
 export default function ProfilePage() {
   const params = useParams();
@@ -18,10 +17,6 @@ export default function ProfilePage() {
   
   const userId = params.id;
   const user = mockUsers.find((u) => u.id === parseInt(userId as string));
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [profileImage, setProfileImage] = useState(user?.imageUrl || "https://placehold.co/160x160");
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!user) {
     return (
@@ -40,84 +35,28 @@ export default function ProfilePage() {
     });
   };
 
-  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setProfileImage(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleAvatarClick = () => {
-    if (isEditing) {
-      fileInputRef.current?.click();
-    }
-  };
-
-  const handleSaveChanges = () => {
-     toast({
-        title: "Profile Updated",
-        description: "Your changes have been saved.",
-      });
-      setIsEditing(false);
-      // Here you would typically save the new profileImage to your backend
-  };
-  
-  const handleCancel = () => {
-    setProfileImage(user.imageUrl);
-    setIsEditing(false);
-  }
-
   return (
     <div className="container mx-auto max-w-4xl py-8">
       <Card className="overflow-hidden shadow-2xl">
         <div className="relative h-64 md:h-80 w-full bg-secondary">
-          <Image src={profileImage} alt={user.name} layout="fill" objectFit="cover" className="opacity-50" data-ai-hint="background pattern" />
+          <Image src={user.imageUrl} alt={user.name} layout="fill" objectFit="cover" className="opacity-50" data-ai-hint="background pattern" />
            <div className="absolute bottom-[-50px] left-8">
              <div 
                 className="h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg relative group"
-                onClick={handleAvatarClick}
               >
-                <Image src={profileImage} alt={user.name} width={160} height={160} objectFit="cover" data-ai-hint="profile photo" />
-                {isEditing && (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center cursor-pointer">
-                        <Camera className="h-8 w-8 text-white" />
-                    </div>
-                )}
-                <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    onChange={handleImageChange}
-                    className="hidden" 
-                    accept="image/*"
-                />
+                <Image src={user.imageUrl} alt={user.name} width={160} height={160} objectFit="cover" data-ai-hint="profile photo" />
              </div>
            </div>
         </div>
         <CardContent className="pt-20 px-8 pb-8">
             <div className="flex justify-end gap-2">
-                {isEditing ? (
-                  <>
-                    <Button onClick={handleSaveChanges}>Save Changes</Button>
-                    <Button variant="outline" onClick={handleCancel}><X className="mr-2" /> Cancel</Button>
-                  </>
-                ) : (
-                  <>
-                    <Button variant="secondary">
-                        <Heart className="mr-2 h-4 w-4" /> Like
-                    </Button>
-                     <Button variant="outline" onClick={() => setIsEditing(true)}>
-                        <Edit className="mr-2 h-4 w-4" /> Edit Profile
-                    </Button>
-                    <Button variant="outline" size="icon" onClick={handleReport}>
-                        <Flag className="h-4 w-4" />
-                        <span className="sr-only">Report</span>
-                    </Button>
-                  </>
-                )}
+                <Button variant="secondary">
+                    <Heart className="mr-2 h-4 w-4" /> Like
+                </Button>
+                <Button variant="outline" size="icon" onClick={handleReport}>
+                    <Flag className="h-4 w-4" />
+                    <span className="sr-only">Report</span>
+                </Button>
             </div>
 
             <div>
