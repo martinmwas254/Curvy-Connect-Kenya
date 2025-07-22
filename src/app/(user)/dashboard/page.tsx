@@ -55,8 +55,9 @@ export default function UserDashboardPage() {
           </CardContent>
           <div className="p-6 pt-0">
             <Button asChild variant="secondary">
-                {/* Assuming user id 1 for now, this would be dynamic */}
-                <Link href="/profile/1">View & Edit Profile</Link>
+                {/* This should be dynamic, for now linking to mock user 'Alekie' with id 9 */
+                }
+                <Link href="/profile/9">View & Edit Profile</Link>
             </Button>
           </div>
         </Card>

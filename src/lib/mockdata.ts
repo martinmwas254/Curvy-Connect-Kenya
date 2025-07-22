@@ -82,6 +82,15 @@ export const mockUsers: UserProfile[] = [
     imageUrl: 'https://placehold.co/400x400',
     interests: ['Dancing', 'Music', 'Festivals', 'Friends'],
   },
+  {
+    id: 9,
+    name: 'Alekie',
+    age: 29,
+    location: 'Nairobi',
+    bio: 'A software developer who loves building beautiful things. In my free time I enjoy hiking and exploring new coffee shops.',
+    imageUrl: 'https://placehold.co/400x400',
+    interests: ['Coding', 'Hiking', 'Coffee', 'Photography'],
+  },
 ];
 
 
