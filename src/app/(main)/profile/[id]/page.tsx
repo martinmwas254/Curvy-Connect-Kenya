@@ -118,7 +118,7 @@ export default function ProfilePage() {
       <Card className="overflow-hidden shadow-2xl">
         <div className="relative h-64 md:h-80 w-full bg-secondary">
           <Image src={user.imageUrl} alt={user.name} layout="fill" objectFit="cover" className="opacity-50" data-ai-hint="background pattern" />
-           <div className="absolute bottom-[-50px] left-8">
+           <div className="absolute bottom-[-50px] left-8 flex items-end gap-4">
              <div 
                 className={`h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg relative group ${isEditing ? 'cursor-pointer' : ''}`}
                 onClick={handleAvatarClick}
@@ -129,14 +129,22 @@ export default function ProfilePage() {
                         <Camera className="h-8 w-8 text-white" />
                     </div>
                 )}
-                 <Input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    onChange={handleImageChange}
-                    className="hidden" 
-                    accept="image/*"
-                />
              </div>
+              {isEditing && (
+                <div>
+                  <Button variant="outline" onClick={handleAvatarClick}>
+                    <Camera className="mr-2 h-4 w-4"/>
+                    Change Picture
+                  </Button>
+                   <Input 
+                      type="file" 
+                      ref={fileInputRef} 
+                      onChange={handleImageChange}
+                      className="hidden" 
+                      accept="image/*"
+                  />
+                </div>
+              )}
            </div>
         </div>
         <CardContent className="pt-20 px-8 pb-8">
