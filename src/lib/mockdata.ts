@@ -9,6 +9,14 @@ export type UserProfile = {
   interests: string[];
 };
 
+export const allInterests: string[] = [
+    'Art', 'Travel', 'Cooking', 'Music', 'Reading', 'Beach', 'Dining', 'Movies',
+    'Hiking', 'Nature', 'Photography', 'Animals', 'Tech', 'Business', 'Fitness',
+    'Podcasts', 'Fashion', 'Blogging', 'Socializing', 'Family', 'Gardening',
+    'Yoga', 'Health', 'Meditation', 'Dancing', 'Festivals', 'Friends', 'Coding', 'Coffee'
+];
+
+
 export const mockUsers: UserProfile[] = [
   {
     id: 1,
