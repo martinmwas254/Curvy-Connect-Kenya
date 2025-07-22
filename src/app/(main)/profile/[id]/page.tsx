@@ -2,12 +2,14 @@
 "use client";
 
 import { useParams, useRouter } from 'next/navigation';
+import { useState, useRef, ChangeEvent } from 'react';
 import Image from 'next/image';
-import { mockUsers } from '@/lib/mockdata';
+import { mockUsers, allInterests, UserProfile } from '@/lib/mockdata';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { MapPin, Heart, Flag } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { MapPin, Heart, Flag, Edit, Save, XCircle, Camera } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
@@ -16,7 +18,15 @@ export default function ProfilePage() {
   const { toast } = useToast();
   
   const userId = params.id;
-  const user = mockUsers.find((u) => u.id === parseInt(userId as string));
+  const userProfile = mockUsers.find((u) => u.id === parseInt(userId as string));
+
+  const [user, setUser] = useState<UserProfile | undefined>(userProfile);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedBio, setEditedBio] = useState(user?.bio || '');
+  const [selectedInterests, setSelectedInterests] = useState(user?.interests || []);
+  const [profileImage, setProfileImage] = useState(user?.imageUrl || '');
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!user) {
     return (
@@ -26,6 +36,73 @@ export default function ProfilePage() {
       </div>
     );
   }
+  
+  const handleEditToggle = () => {
+    setIsEditing(!isEditing);
+    if (!isEditing) {
+        // Entering edit mode, initialize edit states
+        setEditedBio(user.bio);
+        setSelectedInterests([...user.interests]);
+        setProfileImage(user.imageUrl);
+    }
+  };
+
+  const handleSave = () => {
+    setUser(currentUser => {
+        if (!currentUser) return undefined;
+        const updatedUser = {
+            ...currentUser,
+            bio: editedBio,
+            interests: selectedInterests,
+            imageUrl: profileImage,
+        };
+        // In a real app, you'd send this to a backend API
+        // For now, we just update the local state
+        const userIndex = mockUsers.findIndex(u => u.id === currentUser.id);
+        if (userIndex !== -1) {
+            mockUsers[userIndex] = updatedUser;
+        }
+        return updatedUser;
+    });
+    setIsEditing(false);
+    toast({
+        title: "Profile Updated",
+        description: "Your changes have been saved successfully.",
+    });
+  };
+  
+  const handleCancel = () => {
+    setIsEditing(false);
+  };
+  
+  const handleInterestToggle = (interest: string) => {
+    setSelectedInterests(prev => 
+      prev.includes(interest) 
+        ? prev.filter(i => i !== interest) 
+        : [...prev, interest]
+    );
+  };
+
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImage(reader.result as string);
+        toast({
+            title: "New picture selected",
+            description: "Click 'Save Changes' to update your profile picture.",
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    if (isEditing) {
+      fileInputRef.current?.click();
+    }
+  };
 
   const handleReport = () => {
     toast({
@@ -42,21 +119,50 @@ export default function ProfilePage() {
           <Image src={user.imageUrl} alt={user.name} layout="fill" objectFit="cover" className="opacity-50" data-ai-hint="background pattern" />
            <div className="absolute bottom-[-50px] left-8">
              <div 
-                className="h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg relative group"
+                className={`h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg relative group ${isEditing ? 'cursor-pointer' : ''}`}
+                onClick={handleAvatarClick}
               >
-                <Image src={user.imageUrl} alt={user.name} width={160} height={160} objectFit="cover" data-ai-hint="profile photo" />
+                <Image src={profileImage} alt={user.name} width={160} height={160} objectFit="cover" data-ai-hint="profile photo" />
+                {isEditing && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Camera className="h-8 w-8 text-white" />
+                    </div>
+                )}
+                 <Input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    onChange={handleImageChange}
+                    className="hidden" 
+                    accept="image/*"
+                />
              </div>
            </div>
         </div>
         <CardContent className="pt-20 px-8 pb-8">
             <div className="flex justify-end gap-2">
-                <Button variant="secondary">
-                    <Heart className="mr-2 h-4 w-4" /> Like
-                </Button>
-                <Button variant="outline" size="icon" onClick={handleReport}>
-                    <Flag className="h-4 w-4" />
-                    <span className="sr-only">Report</span>
-                </Button>
+                {isEditing ? (
+                    <>
+                        <Button variant="outline" onClick={handleCancel}>
+                            <XCircle className="mr-2 h-4 w-4" /> Cancel
+                        </Button>
+                        <Button onClick={handleSave}>
+                            <Save className="mr-2 h-4 w-4" /> Save Changes
+                        </Button>
+                    </>
+                ) : (
+                    <>
+                        <Button variant="outline" onClick={handleEditToggle}>
+                            <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                        </Button>
+                        <Button variant="secondary">
+                            <Heart className="mr-2 h-4 w-4" /> Like
+                        </Button>
+                        <Button variant="outline" size="icon" onClick={handleReport}>
+                            <Flag className="h-4 w-4" />
+                            <span className="sr-only">Report</span>
+                        </Button>
+                    </>
+                )}
             </div>
 
             <div>
@@ -69,17 +175,39 @@ export default function ProfilePage() {
 
             <div className="mt-8">
                 <h2 className="text-2xl font-headline font-semibold">About Me</h2>
-                <p className="mt-2 text-foreground/80 text-base leading-relaxed">{user.bio}</p>
+                {isEditing ? (
+                    <Textarea 
+                        value={editedBio}
+                        onChange={(e) => setEditedBio(e.target.value)}
+                        rows={4}
+                        className="mt-2 text-base"
+                    />
+                ) : (
+                    <p className="mt-2 text-foreground/80 text-base leading-relaxed">{user.bio}</p>
+                )}
             </div>
 
             <div className="mt-8">
                 <h2 className="text-2xl font-headline font-semibold">Interests</h2>
                 <div className="flex flex-wrap gap-2 mt-4">
-                    {user.interests.map((interest) => (
-                        <Badge key={interest} variant="secondary" className="text-base px-4 py-2 rounded-full">
-                            {interest}
-                        </Badge>
-                    ))}
+                    {isEditing ? (
+                        allInterests.map((interest) => (
+                           <button key={interest} onClick={() => handleInterestToggle(interest)}>
+                               <Badge 
+                                    variant={selectedInterests.includes(interest) ? 'default' : 'secondary'}
+                                    className="text-base px-4 py-2 rounded-full cursor-pointer"
+                                >
+                                    {interest}
+                                </Badge>
+                           </button>
+                        ))
+                    ) : (
+                        user.interests.map((interest) => (
+                            <Badge key={interest} variant="secondary" className="text-base px-4 py-2 rounded-full">
+                                {interest}
+                            </Badge>
+                        ))
+                    )}
                 </div>
             </div>
         </CardContent>
