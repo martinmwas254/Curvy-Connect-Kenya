@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChevronRight, UserCog } from "lucide-react";
+import { ChevronRight, UserCog, Palette } from "lucide-react";
 
 export default function SettingsPage() {
   const settingsOptions = [
@@ -13,7 +13,12 @@ export default function SettingsPage() {
       href: "/dashboard/settings/account",
       icon: UserCog,
     },
-    // Add more settings options here in the future
+    {
+      title: "Appearance Settings",
+      description: "Change your background wallpaper and theme.",
+      href: "/profile/9", // Linking to profile page where this can be edited
+      icon: Palette,
+    }
   ];
 
   return (
