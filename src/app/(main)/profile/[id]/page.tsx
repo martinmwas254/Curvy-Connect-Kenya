@@ -197,7 +197,7 @@ export default function ProfilePage() {
                         <Button variant="outline" onClick={handleEditToggle}>
                             <Edit className="mr-2 h-4 w-4" /> Edit Profile
                         </Button>
-                        <Button>
+                        <Button onClick={() => router.push('/messages')}>
                             <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Button>
                         <Button variant="secondary">
