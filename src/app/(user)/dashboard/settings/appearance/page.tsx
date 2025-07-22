@@ -6,14 +6,17 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Camera, MessageSquare } from 'lucide-react';
+import { Camera, MessageSquare, Sun, Moon, Laptop } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { useTheme } from 'next-themes';
+import { cn } from '@/lib/utils';
 
 const CHAT_BG_KEY = 'chat-background-image';
 const DEFAULT_BG = 'https://placehold.co/800x400';
 
 export default function AppearanceSettingsPage() {
     const { toast } = useToast();
+    const { theme, setTheme } = useTheme();
 
     const [chatWallpaper, setChatWallpaper] = useState(DEFAULT_BG);
     const wallpaperInputRef = useRef<HTMLInputElement>(null);
@@ -67,6 +70,25 @@ export default function AppearanceSettingsPage() {
                 <h1 className="text-3xl font-bold font-headline">Appearance Settings</h1>
                 <p className="text-muted-foreground">Customize the look and feel of your app.</p>
             </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle>App Theme</CardTitle>
+                    <CardDescription>Select a theme for the entire application.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div className="grid grid-cols-3 gap-4">
+                        <Button variant={theme === 'light' ? 'default' : 'outline'} onClick={() => setTheme('light')}>
+                            <Sun className="mr-2 h-4 w-4" /> Light
+                        </Button>
+                         <Button variant={theme === 'dark' ? 'default' : 'outline'} onClick={() => setTheme('dark')}>
+                            <Moon className="mr-2 h-4 w-4" /> Dark
+                        </Button>
+                         <Button variant={theme === 'system' ? 'default' : 'outline'} onClick={() => setTheme('system')}>
+                            <Laptop className="mr-2 h-4 w-4" /> System
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
             <Card>
                 <CardHeader>
                     <CardTitle>Chat Wallpaper</CardTitle>
