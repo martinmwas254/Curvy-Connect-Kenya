@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useUserAuth } from "@/hooks/use-user-auth.tsx";
-import { LogOut } from "lucide-react";
+import { LogOut, MessageSquare, Search } from "lucide-react";
 
 
 export default function MainNav() {
@@ -14,24 +14,20 @@ export default function MainNav() {
   const { isAuthenticated, logout } = useUserAuth();
   
   const navItems = [
-    { href: "/browse", label: "Browse" },
-    { href: "/messages", label: "Messages" },
+    { href: "/browse", label: "Browse", icon: Search },
+    { href: "/messages", label: "Messages", icon: MessageSquare },
   ];
 
   return (
-    <nav className="flex items-center gap-4 lg:gap-6">
+    <nav className="flex items-center gap-2 lg:gap-4">
       {navItems.map((item) => (
          (item.href === "/messages" && !isAuthenticated) ? null : (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "text-sm font-medium transition-colors hover:text-primary",
-                pathname === item.href ? "text-primary" : "text-muted-foreground"
-              )}
-            >
-              {item.label}
-            </Link>
+            <Button asChild variant="ghost" size="icon" className={cn(pathname === item.href && "text-primary")}>
+                <Link key={item.href} href={item.href} >
+                    <item.icon className="h-5 w-5" />
+                    <span className="sr-only">{item.label}</span>
+                </Link>
+            </Button>
          )
       ))}
 
@@ -41,7 +37,7 @@ export default function MainNav() {
                 <Link href="/dashboard">Dashboard</Link>
             </Button>
             <Button variant="outline" size="icon" onClick={logout}>
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-5 w-5" />
                 <span className="sr-only">Logout</span>
             </Button>
         </>
