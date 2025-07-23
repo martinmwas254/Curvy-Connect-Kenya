@@ -1,9 +1,10 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { UserProfile } from '@/lib/mockdata';
-import { MapPin, Heart } from 'lucide-react';
+import { MapPin, Eye, MessageSquare } from 'lucide-react';
 
 type UserCardProps = {
   user: UserProfile;
@@ -33,11 +34,16 @@ export function UserCard({ user }: UserCardProps) {
           <span>{user.location}</span>
         </div>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="grid grid-cols-2 gap-2">
         <Button asChild className="w-full font-bold">
           <Link href={`/profile/${user.id}`}>
-            <Heart className="mr-2 h-4 w-4" /> View Profile
+            <Eye className="mr-2 h-4 w-4" /> Profile
           </Link>
+        </Button>
+         <Button asChild variant="outline" className="w-full">
+            <Link href={`/messages?userId=${user.id}`}>
+                <MessageSquare className="mr-2 h-4 w-4" /> Chat
+            </Link>
         </Button>
       </CardFooter>
     </Card>

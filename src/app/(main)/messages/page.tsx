@@ -1,15 +1,16 @@
 
+
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { mockConversations, mockUsers, Message } from '@/lib/mockdata';
+import { mockConversations, mockUsers, Message, Conversation } from '@/lib/mockdata';
 import { cn } from '@/lib/utils';
 import { Send, Search, ArrowLeft, Settings } from 'lucide-react';
 import Link from 'next/link';
@@ -20,11 +21,12 @@ const CHAT_BG_KEY = 'chat-background-image';
 
 export default function MessagesPage() {
     const [conversations, setConversations] = useState(mockConversations);
-    const [selectedConversationId, setSelectedConversationId] = useState<number | null>(conversations.length > 0 ? conversations[0].id : null);
+    const [selectedConversationId, setSelectedConversationId] = useState<number | null>(null);
     const [newMessage, setNewMessage] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [chatBackground, setChatBackground] = useState<string | null>(null);
     const router = useRouter();
+    const searchParams = useSearchParams();
 
     useEffect(() => {
         try {
@@ -36,6 +38,28 @@ export default function MessagesPage() {
             console.error("Could not access localStorage:", error);
         }
     }, []);
+
+    useEffect(() => {
+        const userId = searchParams.get('userId');
+        if (userId) {
+            const userIdNum = parseInt(userId, 10);
+            const existingConversation = conversations.find(c => c.userId === userIdNum);
+            if (existingConversation) {
+                setSelectedConversationId(existingConversation.id);
+            } else {
+                // Create a new conversation
+                const newConversation: Conversation = {
+                    id: Date.now(),
+                    userId: userIdNum,
+                    messages: [],
+                };
+                setConversations(prev => [newConversation, ...prev]);
+                setSelectedConversationId(newConversation.id);
+            }
+        } else if (conversations.length > 0) {
+            setSelectedConversationId(conversations[0].id);
+        }
+    }, [searchParams, conversations]);
 
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
     const otherUser = selectedConversation ? mockUsers.find(u => u.id === selectedConversation.userId) : null;
@@ -64,7 +88,7 @@ export default function MessagesPage() {
     const filteredConversations = conversations.filter(convo => {
         const user = mockUsers.find(u => u.id === convo.userId);
         return user?.name.toLowerCase().includes(searchTerm.toLowerCase());
-    })
+    }).sort((a,b) => b.messages.length - a.messages.length)
 
     return (
         <div className="container mx-auto h-[calc(100vh-10rem)] py-4">
@@ -104,9 +128,11 @@ export default function MessagesPage() {
                                     </Avatar>
                                     <div className="flex-1 truncate">
                                         <p className="font-semibold">{user.name}</p>
-                                        <p className="text-sm text-muted-foreground truncate">{lastMessage.text}</p>
+                                        <p className="text-sm text-muted-foreground truncate">
+                                            {lastMessage ? lastMessage.text : "No messages yet."}
+                                        </p>
                                     </div>
-                                    <span className="text-xs text-muted-foreground">{lastMessage.timestamp}</span>
+                                    <span className="text-xs text-muted-foreground">{lastMessage?.timestamp}</span>
                                 </div>
                             )
                         })}
