@@ -91,8 +91,8 @@ export default function MessagesPage() {
     }).sort((a,b) => b.messages.length - a.messages.length)
 
     return (
-        <div className="container mx-auto h-[calc(100vh-10rem)] py-4">
-            <Card className="h-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl">
+        <div className="container mx-auto flex-grow py-4 flex">
+            <Card className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl">
                 <div className={cn("border-r flex flex-col", selectedConversation ? "hidden md:flex" : "flex")}>
                     <div className="p-4 border-b">
                         <div className="flex justify-between items-center">

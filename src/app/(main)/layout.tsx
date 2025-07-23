@@ -25,7 +25,7 @@ export default function MainLayout({
           </div>
         </div>
       </header>
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 flex flex-col">{children}</main>
       <footer className="py-8 bg-background border-t">
         <div className="container mx-auto text-center text-muted-foreground">
           <p>&copy; {new Date().getFullYear()} Curvy Connect Kenya. All Rights Reserved.</p>
