@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { MapPin, Heart, Flag, Edit, Save, XCircle, Camera, Settings } from 'lucide-react';
+import { MapPin, Flag, Edit, Save, XCircle, Camera, Settings } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 
@@ -171,9 +171,6 @@ export default function ProfilePage() {
                            <Link href="/dashboard/settings">
                              <Settings className="mr-2 h-4 w-4" /> Settings
                            </Link>
-                        </Button>
-                        <Button>
-                            <Heart className="mr-2 h-4 w-4" /> Like
                         </Button>
                         <Button variant="outline" size="icon" onClick={handleReport}>
                             <Flag className="h-4 w-4" />
