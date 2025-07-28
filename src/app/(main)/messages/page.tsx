@@ -36,6 +36,7 @@ export default function MessagesPage() {
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
     const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+    const [audioUrls, setAudioUrls] = useState<Record<number, string>>({});
 
     useEffect(() => {
         try {
@@ -107,6 +108,12 @@ export default function MessagesPage() {
 
     const sendNewMessage = (message: Message) => {
         if (!selectedConversation) return;
+
+        if (message.audioBlob) {
+            const url = URL.createObjectURL(message.audioBlob);
+            setAudioUrls(prev => ({...prev, [message.id]: url}));
+        }
+
         const updatedConversations = conversations.map(c =>
             c.id === selectedConversationId
                 ? { ...c, messages: [...c.messages, message] }
@@ -118,12 +125,30 @@ export default function MessagesPage() {
     const filteredConversations = conversations.filter(convo => {
         const user = mockUsers.find(u => u.id === convo.userId);
         return user?.name.toLowerCase().includes(searchTerm.toLowerCase());
-    }).sort((a,b) => b.messages.length - a.messages.length)
+    }).sort((a,b) => {
+        const lastMsgA = a.messages[a.messages.length - 1];
+        const lastMsgB = b.messages[b.messages.length - 1];
+        if (!lastMsgA) return 1;
+        if (!lastMsgB) return -1;
+        // A simple way to sort by time would be to parse timestamps, but for mock data this is tricky.
+        // Let's assume more messages means more recent for now.
+        return b.messages.length - a.messages.length;
+    })
 
     const startRecording = async () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorderRef.current = new MediaRecorder(stream);
+            const options = {
+                audioBitsPerSecond: 128000,
+                mimeType: 'audio/webm;codecs=opus'
+            };
+            
+            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                console.warn(`${options.mimeType} is not supported, falling back to default.`);
+                mediaRecorderRef.current = new MediaRecorder(stream);
+            } else {
+                 mediaRecorderRef.current = new MediaRecorder(stream, options);
+            }
             
             mediaRecorderRef.current.ondataavailable = (event) => {
                 if (event.data.size > 0) {
@@ -132,13 +157,12 @@ export default function MessagesPage() {
             };
 
             mediaRecorderRef.current.onstop = () => {
-                const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-                const audioUrl = URL.createObjectURL(audioBlob);
+                const audioBlob = new Blob(audioChunksRef.current, { type: options.mimeType });
                 const message: Message = {
                     id: Date.now(),
                     senderId: LOGGED_IN_USER_ID,
                     text: '',
-                    audioUrl: audioUrl,
+                    audioBlob: audioBlob,
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                 };
                 sendNewMessage(message);
@@ -173,6 +197,7 @@ export default function MessagesPage() {
         if (mediaRecorderRef.current) {
             mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
             if(mediaRecorderRef.current.state === "recording") {
+                 // onstop will handle the cleanup
                 mediaRecorderRef.current.stop();
             }
             mediaRecorderRef.current = null;
@@ -192,9 +217,9 @@ export default function MessagesPage() {
 
 
     return (
-        <div className="container mx-auto flex-grow py-4 flex flex-col">
+        <div className="flex flex-col h-full">
             <Card className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl flex-grow">
-                <div className={cn("border-r flex flex-col", selectedConversation ? "hidden md:flex" : "flex")}>
+                <div className={cn("border-r flex flex-col", selectedConversationId ? "hidden md:flex" : "flex")}>
                     <div className="p-4 border-b">
                         <div className="flex justify-between items-center">
                             <h2 className="text-2xl font-bold font-headline">Chats</h2>
@@ -230,7 +255,7 @@ export default function MessagesPage() {
                                     <div className="flex-1 truncate">
                                         <p className="font-semibold">{user.name}</p>
                                         <p className="text-sm text-muted-foreground truncate">
-                                            {lastMessage ? (lastMessage.audioUrl ? "Voice Note" : lastMessage.text) : "No messages yet."}
+                                            {lastMessage ? (lastMessage.audioBlob ? "Voice Note" : lastMessage.text) : "No messages yet."}
                                         </p>
                                     </div>
                                     <span className="text-xs text-muted-foreground">{lastMessage?.timestamp}</span>
@@ -240,7 +265,7 @@ export default function MessagesPage() {
                     </ScrollArea>
                 </div>
                 
-                <div className={cn("md:col-span-2 lg:col-span-3 flex flex-col h-full", selectedConversation ? "flex" : "hidden md:flex")}>
+                <div className={cn("md:col-span-2 lg:col-span-3 flex flex-col h-full", selectedConversationId ? "flex" : "hidden md:flex")}>
                     {selectedConversation && otherUser ? (
                         <>
                             <div className="p-4 border-b flex items-center gap-4">
@@ -278,8 +303,10 @@ export default function MessagesPage() {
                                                     ? "bg-primary text-primary-foreground rounded-br-none" 
                                                     : "bg-background text-foreground rounded-bl-none border"
                                              )}>
-                                                {msg.audioUrl ? (
-                                                    <audio controls src={msg.audioUrl} className="w-full" />
+                                                {audioUrls[msg.id] ? (
+                                                    <audio controls src={audioUrls[msg.id]} className="w-full" />
+                                                ) : msg.audioBlob ? (
+                                                    <p>Loading audio...</p>
                                                 ) : (
                                                     <p>{msg.text}</p>
                                                 )}
