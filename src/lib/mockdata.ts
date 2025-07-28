@@ -15,6 +15,11 @@ export type Message = {
     text: string;
     timestamp: string;
     audioBlob?: Blob;
+    file?: {
+        name: string;
+        type: string;
+        url: string;
+    }
 };
 
 export type Conversation = {

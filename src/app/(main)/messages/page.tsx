@@ -253,13 +253,22 @@ export default function MessagesPage() {
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            toast({
-                title: 'File Selected',
-                description: `You have selected: ${file.name}`,
-            });
-            // Reset the input value to allow selecting the same file again
-            event.target.value = '';
+            const fileUrl = URL.createObjectURL(file);
+            const message: Message = {
+                id: Date.now(),
+                senderId: LOGGED_IN_USER_ID,
+                text: '',
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                file: {
+                    name: file.name,
+                    type: file.type,
+                    url: fileUrl,
+                }
+            };
+            sendNewMessage(message);
         }
+        // Reset the input value to allow selecting the same file again
+        event.target.value = '';
     };
 
     const attachmentOptions = [
@@ -271,6 +280,35 @@ export default function MessagesPage() {
         { icon: MapPin, label: "Location", action: () => toast({title: "Coming Soon!", description: "Location sharing will be available soon."}) },
         { icon: Calendar, label: "Events", action: () => toast({title: "Coming Soon!", description: "Event sharing will be available soon."}) }
     ];
+
+    const renderMessageContent = (msg: Message) => {
+        if (audioUrls[msg.id]) {
+            return <audio controls src={audioUrls[msg.id]} className="w-full max-w-[250px]" />;
+        }
+        if (msg.audioBlob) {
+             return <p>Loading audio...</p>;
+        }
+        if (msg.file) {
+            if (msg.file.type.startsWith('image/')) {
+                return (
+                    <div className="max-w-[250px] rounded-lg overflow-hidden">
+                        <Image src={msg.file.url} alt={msg.file.name} width={250} height={250} className="object-cover"/>
+                    </div>
+                );
+            }
+            if(msg.file.type.startsWith('audio/')) {
+                return <audio controls src={msg.file.url} className="w-full max-w-[250px]" />;
+            }
+            return (
+                <a href={msg.file.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-secondary/30 p-2 rounded-lg hover:bg-secondary">
+                    <FileText className="h-6 w-6" />
+                    <span className="truncate">{msg.file.name}</span>
+                </a>
+            )
+        }
+        return <p>{msg.text}</p>;
+    }
+
 
     return (
         <div className="flex flex-col h-full">
@@ -312,7 +350,11 @@ export default function MessagesPage() {
                                     <div className="flex-1 truncate">
                                         <p className="font-semibold">{user.name}</p>
                                         <p className="text-sm text-muted-foreground truncate">
-                                            {lastMessage ? (lastMessage.audioBlob ? "Voice Note" : lastMessage.text) : "No messages yet."}
+                                            {lastMessage ? (
+                                                lastMessage.audioBlob ? "Voice Note" : 
+                                                lastMessage.file ? lastMessage.file.name :
+                                                lastMessage.text
+                                            ) : "No messages yet."}
                                         </p>
                                     </div>
                                     <span className="text-xs text-muted-foreground">{lastMessage?.timestamp}</span>
@@ -358,15 +400,10 @@ export default function MessagesPage() {
                                                  "max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-2xl z-10",
                                                  msg.senderId === LOGGED_IN_USER_ID 
                                                     ? "bg-primary text-primary-foreground rounded-br-none" 
-                                                    : "bg-background text-foreground rounded-bl-none border"
+                                                    : "bg-background text-foreground rounded-bl-none border",
+                                                 (msg.file?.type.startsWith('image/')) && 'p-0'
                                              )}>
-                                                {audioUrls[msg.id] ? (
-                                                    <audio controls src={audioUrls[msg.id]} className="w-full max-w-[250px]" />
-                                                ) : msg.audioBlob ? (
-                                                    <p>Loading audio...</p>
-                                                ) : (
-                                                    <p>{msg.text}</p>
-                                                )}
+                                                {renderMessageContent(msg)}
                                                 <span className="text-xs opacity-70 mt-1 block text-right">{msg.timestamp}</span>
                                              </div>
                                              {msg.senderId === LOGGED_IN_USER_ID && <Avatar className="h-8 w-8"><AvatarImage src={mockUsers.find(u => u.id === LOGGED_IN_USER_ID)?.imageUrl} /></Avatar>}
@@ -437,6 +474,8 @@ export default function MessagesPage() {
         </div>
     );
 }
+    
+
     
 
     
