@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
@@ -27,7 +26,7 @@ export default function MessagesPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [chatBackground, setChatBackground] = useState<string | null>(null);
     const [isRecording, setIsRecording] = useState(false);
-    const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
+    
     const [recordingStartTime, setRecordingStartTime] = useState<number | null>(null);
     const [recordingTime, setRecordingTime] = useState(0);
 
@@ -35,6 +34,7 @@ export default function MessagesPage() {
     const searchParams = useSearchParams();
     const { toast } = useToast();
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const audioChunksRef = useRef<Blob[]>([]);
     const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
@@ -124,11 +124,15 @@ export default function MessagesPage() {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             mediaRecorderRef.current = new MediaRecorder(stream);
+            
             mediaRecorderRef.current.ondataavailable = (event) => {
-                setAudioChunks((prev) => [...prev, event.data]);
+                if (event.data.size > 0) {
+                    audioChunksRef.current.push(event.data);
+                }
             };
+
             mediaRecorderRef.current.onstop = () => {
-                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
                 const audioUrl = URL.createObjectURL(audioBlob);
                 const message: Message = {
                     id: Date.now(),
@@ -138,9 +142,10 @@ export default function MessagesPage() {
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                 };
                 sendNewMessage(message);
-                setAudioChunks([]);
+                audioChunksRef.current = [];
                 stream.getTracks().forEach(track => track.stop()); // Stop microphone
             };
+
             mediaRecorderRef.current.start();
             setIsRecording(true);
             setRecordingStartTime(Date.now());
@@ -156,7 +161,7 @@ export default function MessagesPage() {
     };
 
     const stopRecording = () => {
-        if (mediaRecorderRef.current) {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
             mediaRecorderRef.current.stop();
             setIsRecording(false);
             setRecordingTime(0);
@@ -167,10 +172,13 @@ export default function MessagesPage() {
     const cancelRecording = () => {
         if (mediaRecorderRef.current) {
             mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+            if(mediaRecorderRef.current.state === "recording") {
+                mediaRecorderRef.current.stop();
+            }
             mediaRecorderRef.current = null;
         }
         setIsRecording(false);
-        setAudioChunks([]);
+        audioChunksRef.current = [];
         setRecordingTime(0);
         setRecordingStartTime(null);
     }
@@ -327,4 +335,5 @@ export default function MessagesPage() {
             </Card>
         </div>
     );
-}
+
+    
