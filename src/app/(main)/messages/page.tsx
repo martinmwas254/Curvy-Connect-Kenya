@@ -38,6 +38,7 @@ export default function MessagesPage() {
     const audioChunksRef = useRef<Blob[]>([]);
     const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
     const [audioUrls, setAudioUrls] = useState<Record<number, string>>({});
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         try {
@@ -118,7 +119,6 @@ export default function MessagesPage() {
         if (!selectedConversation) return;
 
         if (message.audioBlob) {
-            // Important: Create URL here and update state. Do not store the blob directly in message state for re-render.
             const url = URL.createObjectURL(message.audioBlob);
             setAudioUrls(prev => ({...prev, [message.id]: url}));
         }
@@ -139,8 +139,6 @@ export default function MessagesPage() {
         const lastMsgB = b.messages[b.messages.length - 1];
         if (!lastMsgA) return 1;
         if (!lastMsgB) return -1;
-        // A simple way to sort by time would be to parse timestamps, but for mock data this is tricky.
-        // Let's assume more messages means more recent for now.
         return b.messages.length - a.messages.length;
     })
 
@@ -159,7 +157,7 @@ export default function MessagesPage() {
                  mediaRecorderRef.current = new MediaRecorder(stream, options);
             }
             
-            audioChunksRef.current = []; // Clear previous chunks
+            audioChunksRef.current = [];
 
             mediaRecorderRef.current.ondataavailable = (event) => {
                 if (event.data.size > 0) {
@@ -173,12 +171,12 @@ export default function MessagesPage() {
                     id: Date.now(),
                     senderId: LOGGED_IN_USER_ID,
                     text: '',
-                    audioBlob: audioBlob, // We will use this to create a URL
+                    audioBlob: audioBlob,
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                 };
                 sendNewMessage(message);
                 audioChunksRef.current = [];
-                stream.getTracks().forEach(track => track.stop()); // Stop microphone
+                stream.getTracks().forEach(track => track.stop());
             };
 
             mediaRecorderRef.current.start();
@@ -208,7 +206,7 @@ export default function MessagesPage() {
         if (mediaRecorderRef.current) {
             if(mediaRecorderRef.current.state === "recording") {
                 mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
-                mediaRecorderRef.current.onstop = null; // Prevent onstop from firing and sending message
+                mediaRecorderRef.current.onstop = null;
                 mediaRecorderRef.current.stop();
             }
         }
@@ -225,18 +223,57 @@ export default function MessagesPage() {
         return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
     };
 
+    const handleAttachmentClick = (accept: string) => {
+        if (fileInputRef.current) {
+            fileInputRef.current.accept = accept;
+            fileInputRef.current.click();
+        }
+    };
+
+    const handleCameraClick = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            // In a real app, you would show this stream in a video element
+            toast({
+                title: 'Camera Access Granted',
+                description: 'You can now take a picture or record a video.',
+            });
+            // Stop camera stream after a short period for this demo
+            setTimeout(() => stream.getTracks().forEach(track => track.stop()), 3000);
+        } catch (error) {
+            console.error('Error accessing camera:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Camera Access Denied',
+                description: 'Please enable camera permissions in your browser settings.',
+            });
+        }
+    };
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            toast({
+                title: 'File Selected',
+                description: `You have selected: ${file.name}`,
+            });
+            // Reset the input value to allow selecting the same file again
+            event.target.value = '';
+        }
+    };
 
     const attachmentOptions = [
-        { icon: Camera, label: "Camera" },
-        { icon: Video, label: "Video" },
-        { icon: FileText, label: "Document" },
-        { icon: MapPin, label: "Location" },
-        { icon: Music, label: "Music" },
-        { icon: Calendar, label: "Events" }
-    ]
+        { icon: Camera, label: "Camera", action: handleCameraClick, accept: "image/*,video/*" },
+        { icon: Video, label: "Video", action: () => handleAttachmentClick('video/*'), accept: 'video/*' },
+        { icon: FileText, label: "Document", action: () => handleAttachmentClick('.pdf,.doc,.docx,.txt'), accept: '.pdf,.doc,.docx,.txt' },
+        { icon: MapPin, label: "Location", action: () => toast({title: "Coming Soon!", description: "Location sharing will be available soon."}) },
+        { icon: Music, label: "Music", action: () => handleAttachmentClick('audio/*'), accept: 'audio/*' },
+        { icon: Calendar, label: "Events", action: () => toast({title: "Coming Soon!", description: "Event sharing will be available soon."}) }
+    ];
 
     return (
         <div className="flex flex-col h-full">
+             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
             <Card className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl flex-grow">
                 <div className={cn("border-r flex flex-col", selectedConversationId ? "hidden md:flex" : "flex")}>
                     <div className="p-4 border-b">
@@ -363,7 +400,7 @@ export default function MessagesPage() {
                                             <PopoverContent className="w-auto">
                                                 <div className="grid grid-cols-3 gap-4">
                                                     {attachmentOptions.map(option => (
-                                                        <Button key={option.label} variant="outline" className="flex flex-col h-20 w-20 items-center justify-center gap-2">
+                                                        <Button key={option.label} variant="outline" className="flex flex-col h-20 w-20 items-center justify-center gap-2" onClick={option.action}>
                                                            <option.icon className="h-6 w-6" />
                                                             <span className="text-xs">{option.label}</span>
                                                         </Button>
