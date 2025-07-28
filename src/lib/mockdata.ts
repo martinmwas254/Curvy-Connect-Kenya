@@ -20,6 +20,10 @@ export type Message = {
         type: string;
         url: string;
         isLocation?: boolean;
+    };
+    location?: {
+        lat: number;
+        long: number;
     }
 };
 

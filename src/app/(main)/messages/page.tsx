@@ -250,6 +250,46 @@ export default function MessagesPage() {
         }
     };
 
+    const handleLocationClick = () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    const message: Message = {
+                        id: Date.now(),
+                        senderId: LOGGED_IN_USER_ID,
+                        text: `Location: ${latitude}, ${longitude}`,
+                        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        location: {
+                            lat: latitude,
+                            long: longitude,
+                        }
+                    };
+                    sendNewMessage(message);
+                    toast({
+                        title: "Location Sent!",
+                        description: "Your current location has been sent.",
+                    });
+                },
+                (error) => {
+                     toast({
+                        variant: 'destructive',
+                        title: 'Location Access Denied',
+                        description: 'Please enable location permissions in your browser settings.',
+                    });
+                    console.error("Error getting location:", error);
+                }
+            );
+        } else {
+             toast({
+                variant: 'destructive',
+                title: 'Geolocation Not Supported',
+                description: 'Your browser does not support geolocation.',
+            });
+        }
+    };
+
+
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
@@ -277,7 +317,7 @@ export default function MessagesPage() {
         { icon: Video, label: "Video", action: () => handleAttachmentClick('video/*'), accept: 'video/*' },
         { icon: FileText, label: "Document", action: () => handleAttachmentClick('.pdf,.doc,.docx,.txt'), accept: '.pdf,.doc,.docx,.txt' },
         { icon: FileAudio, label: "Audio", action: () => handleAttachmentClick('audio/*'), accept: 'audio/*' },
-        { icon: MapPin, label: "Location", action: () => toast({title: "Coming Soon!", description: "Location sharing will be available soon."}) },
+        { icon: MapPin, label: "Location", action: handleLocationClick },
         { icon: Calendar, label: "Events", action: () => toast({title: "Coming Soon!", description: "Event sharing will be available soon."}) }
     ];
 
@@ -287,6 +327,20 @@ export default function MessagesPage() {
         }
         if (msg.audioBlob) {
              return <p>Loading audio...</p>;
+        }
+        if (msg.location) {
+            return (
+                <a href={`https://maps.google.com?q=${msg.location.lat},${msg.location.long}`} target="_blank" rel="noopener noreferrer">
+                    <div className="max-w-[250px] rounded-lg overflow-hidden relative">
+                         <Image src={`https://placehold.co/250x150`} alt="Map preview" width={250} height={150} className="object-cover" data-ai-hint="map location" />
+                         <div className="absolute inset-0 bg-black/30 flex flex-col items-center justify-center text-white p-2">
+                             <MapPin className="h-8 w-8 mb-1"/>
+                            <span className="font-bold text-center">Location Shared</span>
+                            <span className="text-xs text-center">Click to view on map</span>
+                         </div>
+                    </div>
+                </a>
+            )
         }
         if (msg.file) {
             if (msg.file.isLocation) {
@@ -358,8 +412,9 @@ export default function MessagesPage() {
                                         <p className="font-semibold">{user.name}</p>
                                         <p className="text-sm text-muted-foreground truncate">
                                             {lastMessage ? (
+                                                lastMessage.location ? "Location Shared" :
                                                 lastMessage.audioBlob ? "Voice Note" : 
-                                                lastMessage.file ? lastMessage.file.isLocation ? "Location" : lastMessage.file.name :
+                                                lastMessage.file ? lastMessage.file.name :
                                                 lastMessage.text
                                             ) : "No messages yet."}
                                         </p>
@@ -408,7 +463,7 @@ export default function MessagesPage() {
                                                  msg.senderId === LOGGED_IN_USER_ID 
                                                     ? "bg-primary text-primary-foreground rounded-br-none" 
                                                     : "bg-background text-foreground rounded-bl-none border",
-                                                 (msg.file?.type.startsWith('image/') || msg.file?.isLocation) && 'p-0'
+                                                 (msg.file?.type.startsWith('image/') || msg.location) && 'p-0'
                                              )}>
                                                 {renderMessageContent(msg)}
                                                 <span className="text-xs opacity-70 mt-1 block text-right">{msg.timestamp}</span>
@@ -488,3 +543,4 @@ export default function MessagesPage() {
     
 
     
+
