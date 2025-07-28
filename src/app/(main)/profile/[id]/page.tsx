@@ -10,9 +10,12 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { MapPin, Flag, Edit, Save, XCircle, Camera, Settings } from 'lucide-react';
+import { MapPin, Flag, Edit, Save, XCircle, Camera, Settings, MessageSquare } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
+
+// Assuming the logged in user is Alekie with ID 9 for demonstration
+const LOGGED_IN_USER_ID = 9;
 
 export default function ProfilePage() {
   const params = useParams();
@@ -29,8 +32,9 @@ export default function ProfilePage() {
   const [profileImage, setProfileImage] = useState(user?.imageUrl || '');
   const [backgroundImage, setBackgroundImage] = useState(user?.imageUrl || '');
 
-
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isOwnProfile = user?.id === LOGGED_IN_USER_ID;
 
   if (!user) {
     return (
@@ -42,9 +46,9 @@ export default function ProfilePage() {
   }
   
   const handleEditToggle = () => {
+    if (!isOwnProfile) return;
     setIsEditing(!isEditing);
     if (!isEditing) {
-        // Entering edit mode, initialize edit states
         setEditedBio(user.bio);
         setSelectedInterests([...user.interests]);
         setProfileImage(user.imageUrl);
@@ -53,6 +57,7 @@ export default function ProfilePage() {
   };
 
   const handleSave = () => {
+    if (!isOwnProfile) return;
     setUser(currentUser => {
         if (!currentUser) return undefined;
         const updatedUser = {
@@ -61,8 +66,6 @@ export default function ProfilePage() {
             interests: selectedInterests,
             imageUrl: profileImage,
         };
-        // In a real app, you'd send this to a backend API
-        // For now, we just update the local state
         const userIndex = mockUsers.findIndex(u => u.id === currentUser.id);
         if (userIndex !== -1) {
             mockUsers[userIndex] = updatedUser;
@@ -104,7 +107,7 @@ export default function ProfilePage() {
   };
 
   const handleAvatarClick = () => {
-    if (isEditing) {
+    if (isEditing && isOwnProfile) {
       fileInputRef.current?.click();
     }
   };
@@ -124,17 +127,17 @@ export default function ProfilePage() {
           <Image src={backgroundImage} alt={user.name} layout="fill" objectFit="cover" className="opacity-50" data-ai-hint="background pattern" />
            <div className="absolute bottom-[-50px] left-8 flex items-end gap-4">
              <div 
-                className={`h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg relative group ${isEditing ? 'cursor-pointer' : ''}`}
+                className={`h-40 w-40 rounded-full overflow-hidden border-4 border-background bg-background shadow-lg relative group ${isEditing && isOwnProfile ? 'cursor-pointer' : ''}`}
                 onClick={handleAvatarClick}
               >
                 <Image src={profileImage} alt={user.name} width={160} height={160} objectFit="cover" data-ai-hint="profile photo" />
-                {isEditing && (
+                {isEditing && isOwnProfile && (
                     <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                         <Camera className="h-8 w-8 text-white" />
                     </div>
                 )}
              </div>
-              {isEditing && (
+              {isEditing && isOwnProfile && (
                 <div>
                   <Button variant="outline" onClick={handleAvatarClick}>
                     <Camera className="mr-2 h-4 w-4"/>
@@ -153,24 +156,34 @@ export default function ProfilePage() {
         </div>
         <CardContent className="pt-20 px-8 pb-8">
             <div className="flex justify-end gap-2">
-                {isEditing ? (
-                    <>
-                        <Button variant="outline" onClick={handleCancel}>
-                            <XCircle className="mr-2 h-4 w-4" /> Cancel
-                        </Button>
-                        <Button onClick={handleSave}>
-                            <Save className="mr-2 h-4 w-4" /> Save Changes
-                        </Button>
-                    </>
+                {isOwnProfile ? (
+                    isEditing ? (
+                        <>
+                            <Button variant="outline" onClick={handleCancel}>
+                                <XCircle className="mr-2 h-4 w-4" /> Cancel
+                            </Button>
+                            <Button onClick={handleSave}>
+                                <Save className="mr-2 h-4 w-4" /> Save Changes
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button variant="outline" onClick={handleEditToggle}>
+                                <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                            </Button>
+                            <Button asChild variant="secondary">
+                               <Link href="/dashboard/settings">
+                                 <Settings className="mr-2 h-4 w-4" /> Settings
+                               </Link>
+                            </Button>
+                        </>
+                    )
                 ) : (
                     <>
-                        <Button variant="outline" onClick={handleEditToggle}>
-                            <Edit className="mr-2 h-4 w-4" /> Edit Profile
-                        </Button>
-                        <Button asChild variant="secondary">
-                           <Link href="/dashboard/settings">
-                             <Settings className="mr-2 h-4 w-4" /> Settings
-                           </Link>
+                        <Button asChild>
+                            <Link href={`/messages?userId=${user.id}`}>
+                                <MessageSquare className="mr-2 h-4 w-4" /> Message User
+                            </Link>
                         </Button>
                         <Button variant="outline" size="icon" onClick={handleReport}>
                             <Flag className="h-4 w-4" />
@@ -190,7 +203,7 @@ export default function ProfilePage() {
 
             <div className="mt-8">
                 <h2 className="text-2xl font-headline font-semibold">About Me</h2>
-                {isEditing ? (
+                {isEditing && isOwnProfile ? (
                     <Textarea 
                         value={editedBio}
                         onChange={(e) => setEditedBio(e.target.value)}
@@ -205,7 +218,7 @@ export default function ProfilePage() {
             <div className="mt-8">
                 <h2 className="text-2xl font-headline font-semibold">Interests</h2>
                 <div className="flex flex-wrap gap-2 mt-4">
-                    {isEditing ? (
+                    {isEditing && isOwnProfile ? (
                         allInterests.map((interest) => (
                            <button key={interest} onClick={() => handleInterestToggle(interest)}>
                                <Badge 
