@@ -11,9 +11,10 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { mockConversations, mockUsers, Message, Conversation } from '@/lib/mockdata';
 import { cn } from '@/lib/utils';
-import { Send, Search, ArrowLeft, Settings, Mic, StopCircle, Trash2 } from 'lucide-react';
+import { Send, Search, ArrowLeft, Settings, Mic, StopCircle, Trash2, Plus, Camera, Video, FileText, MapPin, Music, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 // Assuming the logged in user is Alekie with ID 9
 const LOGGED_IN_USER_ID = 9;
@@ -88,6 +89,13 @@ export default function MessagesPage() {
         };
     }, [isRecording, recordingStartTime]);
 
+    useEffect(() => {
+        // Cleanup object URLs on component unmount
+        return () => {
+            Object.values(audioUrls).forEach(url => URL.revokeObjectURL(url));
+        };
+    }, [audioUrls]);
+
 
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
     const otherUser = selectedConversation ? mockUsers.find(u => u.id === selectedConversation.userId) : null;
@@ -110,6 +118,7 @@ export default function MessagesPage() {
         if (!selectedConversation) return;
 
         if (message.audioBlob) {
+            // Important: Create URL here and update state. Do not store the blob directly in message state for re-render.
             const url = URL.createObjectURL(message.audioBlob);
             setAudioUrls(prev => ({...prev, [message.id]: url}));
         }
@@ -150,6 +159,8 @@ export default function MessagesPage() {
                  mediaRecorderRef.current = new MediaRecorder(stream, options);
             }
             
+            audioChunksRef.current = []; // Clear previous chunks
+
             mediaRecorderRef.current.ondataavailable = (event) => {
                 if (event.data.size > 0) {
                     audioChunksRef.current.push(event.data);
@@ -162,7 +173,7 @@ export default function MessagesPage() {
                     id: Date.now(),
                     senderId: LOGGED_IN_USER_ID,
                     text: '',
-                    audioBlob: audioBlob,
+                    audioBlob: audioBlob, // We will use this to create a URL
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                 };
                 sendNewMessage(message);
@@ -187,20 +198,19 @@ export default function MessagesPage() {
     const stopRecording = () => {
         if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
             mediaRecorderRef.current.stop();
-            setIsRecording(false);
-            setRecordingTime(0);
-            setRecordingStartTime(null);
         }
+        setIsRecording(false);
+        setRecordingTime(0);
+        setRecordingStartTime(null);
     };
     
     const cancelRecording = () => {
         if (mediaRecorderRef.current) {
-            mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
             if(mediaRecorderRef.current.state === "recording") {
-                 // onstop will handle the cleanup
+                mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+                mediaRecorderRef.current.onstop = null; // Prevent onstop from firing and sending message
                 mediaRecorderRef.current.stop();
             }
-            mediaRecorderRef.current = null;
         }
         setIsRecording(false);
         audioChunksRef.current = [];
@@ -215,6 +225,15 @@ export default function MessagesPage() {
         return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
     };
 
+
+    const attachmentOptions = [
+        { icon: Camera, label: "Camera" },
+        { icon: Video, label: "Video" },
+        { icon: FileText, label: "Document" },
+        { icon: MapPin, label: "Location" },
+        { icon: Music, label: "Music" },
+        { icon: Calendar, label: "Events" }
+    ]
 
     return (
         <div className="flex flex-col h-full">
@@ -304,7 +323,7 @@ export default function MessagesPage() {
                                                     : "bg-background text-foreground rounded-bl-none border"
                                              )}>
                                                 {audioUrls[msg.id] ? (
-                                                    <audio controls src={audioUrls[msg.id]} className="w-full" />
+                                                    <audio controls src={audioUrls[msg.id]} className="w-full max-w-[250px]" />
                                                 ) : msg.audioBlob ? (
                                                     <p>Loading audio...</p>
                                                 ) : (
@@ -335,6 +354,23 @@ export default function MessagesPage() {
                                     </div>
                                 ) : (
                                     <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
+                                        <Popover>
+                                            <PopoverTrigger asChild>
+                                                <Button type="button" variant="ghost" size="icon">
+                                                    <Plus className="h-6 w-6" />
+                                                </Button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-auto">
+                                                <div className="grid grid-cols-3 gap-4">
+                                                    {attachmentOptions.map(option => (
+                                                        <Button key={option.label} variant="outline" className="flex flex-col h-20 w-20 items-center justify-center gap-2">
+                                                           <option.icon className="h-6 w-6" />
+                                                            <span className="text-xs">{option.label}</span>
+                                                        </Button>
+                                                    ))}
+                                                </div>
+                                            </PopoverContent>
+                                        </Popover>
                                         <Input 
                                             placeholder="Type your message..." 
                                             className="h-12 text-base"
@@ -362,5 +398,5 @@ export default function MessagesPage() {
             </Card>
         </div>
     );
-
+}
     
