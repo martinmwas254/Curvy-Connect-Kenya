@@ -19,6 +19,7 @@ export type Message = {
         name: string;
         type: string;
         url: string;
+        isLocation?: boolean;
     }
 };
 
@@ -156,3 +157,5 @@ export const mockReportedUsers = [
   { id: 4, name: 'Zola', reason: 'Suspicious Profile Link', date: '2024-07-20' },
   { id: 2, name: 'Fatima', reason: 'Inappropriate Photos', date: '2024-07-19' },
 ];
+
+    

@@ -270,6 +270,26 @@ export default function MessagesPage() {
         // Reset the input value to allow selecting the same file again
         event.target.value = '';
     };
+    
+    const handleSendLocation = () => {
+        const message: Message = {
+            id: Date.now(),
+            senderId: LOGGED_IN_USER_ID,
+            text: '',
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            file: {
+                name: "Nairobi Location",
+                type: "image/png",
+                url: "https://placehold.co/400x250.png",
+                isLocation: true
+            }
+        };
+        sendNewMessage(message);
+        toast({
+            title: "Location Sent",
+            description: "A map of Nairobi has been sent.",
+        });
+    }
 
     const attachmentOptions = [
         { icon: ImageIcon, label: "Gallery", action: () => handleAttachmentClick("image/*"), accept: "image/*" },
@@ -277,7 +297,7 @@ export default function MessagesPage() {
         { icon: Video, label: "Video", action: () => handleAttachmentClick('video/*'), accept: 'video/*' },
         { icon: FileText, label: "Document", action: () => handleAttachmentClick('.pdf,.doc,.docx,.txt'), accept: '.pdf,.doc,.docx,.txt' },
         { icon: FileAudio, label: "Audio", action: () => handleAttachmentClick('audio/*'), accept: 'audio/*' },
-        { icon: MapPin, label: "Location", action: () => toast({title: "Coming Soon!", description: "Location sharing will be available soon."}) },
+        { icon: MapPin, label: "Location", action: handleSendLocation },
         { icon: Calendar, label: "Events", action: () => toast({title: "Coming Soon!", description: "Event sharing will be available soon."}) }
     ];
 
@@ -289,6 +309,13 @@ export default function MessagesPage() {
              return <p>Loading audio...</p>;
         }
         if (msg.file) {
+            if (msg.file.isLocation) {
+                 return (
+                    <div className="max-w-[250px] rounded-lg overflow-hidden">
+                        <Image src={msg.file.url} alt="Map of Nairobi" width={250} height={150} className="object-cover" data-ai-hint="map nairobi" />
+                    </div>
+                );
+            }
             if (msg.file.type.startsWith('image/')) {
                 return (
                     <div className="max-w-[250px] rounded-lg overflow-hidden">
@@ -352,7 +379,7 @@ export default function MessagesPage() {
                                         <p className="text-sm text-muted-foreground truncate">
                                             {lastMessage ? (
                                                 lastMessage.audioBlob ? "Voice Note" : 
-                                                lastMessage.file ? lastMessage.file.name :
+                                                lastMessage.file ? lastMessage.file.isLocation ? "Location" : lastMessage.file.name :
                                                 lastMessage.text
                                             ) : "No messages yet."}
                                         </p>
@@ -401,7 +428,7 @@ export default function MessagesPage() {
                                                  msg.senderId === LOGGED_IN_USER_ID 
                                                     ? "bg-primary text-primary-foreground rounded-br-none" 
                                                     : "bg-background text-foreground rounded-bl-none border",
-                                                 (msg.file?.type.startsWith('image/')) && 'p-0'
+                                                 (msg.file?.type.startsWith('image/') || msg.file?.isLocation) && 'p-0'
                                              )}>
                                                 {renderMessageContent(msg)}
                                                 <span className="text-xs opacity-70 mt-1 block text-right">{msg.timestamp}</span>
@@ -474,6 +501,8 @@ export default function MessagesPage() {
         </div>
     );
 }
+    
+
     
 
     
