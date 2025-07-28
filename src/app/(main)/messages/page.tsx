@@ -184,8 +184,8 @@ export default function MessagesPage() {
 
 
     return (
-        <div className="container mx-auto flex-grow py-4 flex h-[calc(100vh_-_140px)]">
-            <Card className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl">
+        <div className="container mx-auto flex-grow py-4 flex flex-col">
+            <Card className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl flex-grow">
                 <div className={cn("border-r flex flex-col", selectedConversation ? "hidden md:flex" : "flex")}>
                     <div className="p-4 border-b">
                         <div className="flex justify-between items-center">
