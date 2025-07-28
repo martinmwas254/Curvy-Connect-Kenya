@@ -14,6 +14,7 @@ export type Message = {
     senderId: number;
     text: string;
     timestamp: string;
+    audioUrl?: string;
 };
 
 export type Conversation = {

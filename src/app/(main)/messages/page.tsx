@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,8 +12,9 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { mockConversations, mockUsers, Message, Conversation } from '@/lib/mockdata';
 import { cn } from '@/lib/utils';
-import { Send, Search, ArrowLeft, Settings } from 'lucide-react';
+import { Send, Search, ArrowLeft, Settings, Mic, StopCircle, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 // Assuming the logged in user is Alekie with ID 9
 const LOGGED_IN_USER_ID = 9;
@@ -25,8 +26,16 @@ export default function MessagesPage() {
     const [newMessage, setNewMessage] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [chatBackground, setChatBackground] = useState<string | null>(null);
+    const [isRecording, setIsRecording] = useState(false);
+    const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
+    const [recordingStartTime, setRecordingStartTime] = useState<number | null>(null);
+    const [recordingTime, setRecordingTime] = useState(0);
+
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { toast } = useToast();
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
         try {
@@ -61,11 +70,29 @@ export default function MessagesPage() {
         }
     }, [searchParams, conversations]);
 
+    useEffect(() => {
+        if (isRecording && recordingStartTime) {
+            recordingIntervalRef.current = setInterval(() => {
+                setRecordingTime(Date.now() - recordingStartTime);
+            }, 1000);
+        } else {
+            if (recordingIntervalRef.current) {
+                clearInterval(recordingIntervalRef.current);
+            }
+        }
+        return () => {
+            if (recordingIntervalRef.current) {
+                clearInterval(recordingIntervalRef.current);
+            }
+        };
+    }, [isRecording, recordingStartTime]);
+
+
     const selectedConversation = conversations.find(c => c.id === selectedConversationId);
     const otherUser = selectedConversation ? mockUsers.find(u => u.id === selectedConversation.userId) : null;
 
-    const handleSendMessage = (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleSendMessage = (e?: React.FormEvent) => {
+        e?.preventDefault();
         if (!newMessage.trim() || !selectedConversation) return;
 
         const message: Message = {
@@ -74,24 +101,90 @@ export default function MessagesPage() {
             text: newMessage,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
+        sendNewMessage(message);
+        setNewMessage('');
+    };
 
-        const updatedConversations = conversations.map(c => 
-            c.id === selectedConversationId 
+    const sendNewMessage = (message: Message) => {
+        if (!selectedConversation) return;
+        const updatedConversations = conversations.map(c =>
+            c.id === selectedConversationId
                 ? { ...c, messages: [...c.messages, message] }
                 : c
         );
-        
         setConversations(updatedConversations);
-        setNewMessage('');
-    };
+    }
     
     const filteredConversations = conversations.filter(convo => {
         const user = mockUsers.find(u => u.id === convo.userId);
         return user?.name.toLowerCase().includes(searchTerm.toLowerCase());
     }).sort((a,b) => b.messages.length - a.messages.length)
 
+    const startRecording = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorderRef.current = new MediaRecorder(stream);
+            mediaRecorderRef.current.ondataavailable = (event) => {
+                setAudioChunks((prev) => [...prev, event.data]);
+            };
+            mediaRecorderRef.current.onstop = () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const message: Message = {
+                    id: Date.now(),
+                    senderId: LOGGED_IN_USER_ID,
+                    text: '',
+                    audioUrl: audioUrl,
+                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                };
+                sendNewMessage(message);
+                setAudioChunks([]);
+                stream.getTracks().forEach(track => track.stop()); // Stop microphone
+            };
+            mediaRecorderRef.current.start();
+            setIsRecording(true);
+            setRecordingStartTime(Date.now());
+            setRecordingTime(0);
+        } catch (error) {
+            console.error("Error accessing microphone:", error);
+            toast({
+                variant: "destructive",
+                title: "Microphone Access Denied",
+                description: "Please allow microphone access in your browser settings to send voice notes.",
+            });
+        }
+    };
+
+    const stopRecording = () => {
+        if (mediaRecorderRef.current) {
+            mediaRecorderRef.current.stop();
+            setIsRecording(false);
+            setRecordingTime(0);
+            setRecordingStartTime(null);
+        }
+    };
+    
+    const cancelRecording = () => {
+        if (mediaRecorderRef.current) {
+            mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+            mediaRecorderRef.current = null;
+        }
+        setIsRecording(false);
+        setAudioChunks([]);
+        setRecordingTime(0);
+        setRecordingStartTime(null);
+    }
+
+    const formatRecordingTime = (ms: number) => {
+        const totalSeconds = Math.floor(ms / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    };
+
+
     return (
-        <div className="container mx-auto flex-grow py-4 flex">
+        <div className="container mx-auto flex-grow py-4 flex h-[calc(100vh_-_140px)]">
             <Card className="w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 shadow-2xl">
                 <div className={cn("border-r flex flex-col", selectedConversation ? "hidden md:flex" : "flex")}>
                     <div className="p-4 border-b">
@@ -129,7 +222,7 @@ export default function MessagesPage() {
                                     <div className="flex-1 truncate">
                                         <p className="font-semibold">{user.name}</p>
                                         <p className="text-sm text-muted-foreground truncate">
-                                            {lastMessage ? lastMessage.text : "No messages yet."}
+                                            {lastMessage ? (lastMessage.audioUrl ? "Voice Note" : lastMessage.text) : "No messages yet."}
                                         </p>
                                     </div>
                                     <span className="text-xs text-muted-foreground">{lastMessage?.timestamp}</span>
@@ -177,7 +270,11 @@ export default function MessagesPage() {
                                                     ? "bg-primary text-primary-foreground rounded-br-none" 
                                                     : "bg-background text-foreground rounded-bl-none border"
                                              )}>
-                                                <p>{msg.text}</p>
+                                                {msg.audioUrl ? (
+                                                    <audio controls src={msg.audioUrl} className="w-full" />
+                                                ) : (
+                                                    <p>{msg.text}</p>
+                                                )}
                                                 <span className="text-xs opacity-70 mt-1 block text-right">{msg.timestamp}</span>
                                              </div>
                                              {msg.senderId === LOGGED_IN_USER_ID && <Avatar className="h-8 w-8"><AvatarImage src={mockUsers.find(u => u.id === LOGGED_IN_USER_ID)?.imageUrl} /></Avatar>}
@@ -188,17 +285,35 @@ export default function MessagesPage() {
                             </div>
 
                             <div className="p-4 border-t bg-background">
-                                <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
-                                    <Input 
-                                        placeholder="Type your message..." 
-                                        className="h-12 text-base"
-                                        value={newMessage}
-                                        onChange={(e) => setNewMessage(e.target.value)}
-                                    />
-                                    <Button type="submit" size="icon" className="h-12 w-12 flex-shrink-0">
-                                        <Send className="h-6 w-6"/>
-                                    </Button>
-                                </form>
+                                {isRecording ? (
+                                     <div className="flex items-center gap-4">
+                                        <Button variant="destructive" size="icon" onClick={cancelRecording}>
+                                            <Trash2 className="h-5 w-5" />
+                                        </Button>
+                                        <div className="flex-1 flex items-center justify-center gap-2 text-red-500 font-medium">
+                                            <div className="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+                                            <span>{formatRecordingTime(recordingTime)}</span>
+                                        </div>
+                                        <Button size="icon" onClick={stopRecording} className="bg-red-500 hover:bg-red-600">
+                                            <StopCircle className="h-6 w-6"/>
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
+                                        <Input 
+                                            placeholder="Type your message..." 
+                                            className="h-12 text-base"
+                                            value={newMessage}
+                                            onChange={(e) => setNewMessage(e.target.value)}
+                                        />
+                                        <Button type="button" variant="ghost" size="icon" onClick={startRecording}>
+                                            <Mic className="h-6 w-6"/>
+                                        </Button>
+                                        <Button type="submit" size="icon" className="h-12 w-12 flex-shrink-0">
+                                            <Send className="h-6 w-6"/>
+                                        </Button>
+                                    </form>
+                                )}
                             </div>
                         </>
                     ) : (
