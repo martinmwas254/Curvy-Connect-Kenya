@@ -271,33 +271,13 @@ export default function MessagesPage() {
         event.target.value = '';
     };
     
-    const handleSendLocation = () => {
-        const message: Message = {
-            id: Date.now(),
-            senderId: LOGGED_IN_USER_ID,
-            text: '',
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            file: {
-                name: "Nairobi Location",
-                type: "image/png",
-                url: "https://placehold.co/400x250.png",
-                isLocation: true
-            }
-        };
-        sendNewMessage(message);
-        toast({
-            title: "Location Sent",
-            description: "A map of Nairobi has been sent.",
-        });
-    }
-
     const attachmentOptions = [
         { icon: ImageIcon, label: "Gallery", action: () => handleAttachmentClick("image/*"), accept: "image/*" },
         { icon: Camera, label: "Camera", action: handleCameraClick, accept: "image/*,video/*" },
         { icon: Video, label: "Video", action: () => handleAttachmentClick('video/*'), accept: 'video/*' },
         { icon: FileText, label: "Document", action: () => handleAttachmentClick('.pdf,.doc,.docx,.txt'), accept: '.pdf,.doc,.docx,.txt' },
         { icon: FileAudio, label: "Audio", action: () => handleAttachmentClick('audio/*'), accept: 'audio/*' },
-        { icon: MapPin, label: "Location", action: handleSendLocation },
+        { icon: MapPin, label: "Location", action: () => toast({title: "Coming Soon!", description: "Location sharing will be available soon."}) },
         { icon: Calendar, label: "Events", action: () => toast({title: "Coming Soon!", description: "Event sharing will be available soon."}) }
     ];
 
