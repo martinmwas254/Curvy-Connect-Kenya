@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { mockConversations, mockUsers, Message, Conversation } from '@/lib/mockdata';
 import { cn } from '@/lib/utils';
-import { Send, Search, ArrowLeft, Settings, Mic, StopCircle, Trash2, Plus, Camera, Video, FileText, MapPin, Music, Calendar } from 'lucide-react';
+import { Send, Search, ArrowLeft, Settings, Mic, StopCircle, Trash2, Plus, Camera, Video, FileText, MapPin, FileAudio, Calendar, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -263,11 +263,12 @@ export default function MessagesPage() {
     };
 
     const attachmentOptions = [
+        { icon: ImageIcon, label: "Gallery", action: () => handleAttachmentClick("image/*"), accept: "image/*" },
         { icon: Camera, label: "Camera", action: handleCameraClick, accept: "image/*,video/*" },
         { icon: Video, label: "Video", action: () => handleAttachmentClick('video/*'), accept: 'video/*' },
         { icon: FileText, label: "Document", action: () => handleAttachmentClick('.pdf,.doc,.docx,.txt'), accept: '.pdf,.doc,.docx,.txt' },
+        { icon: FileAudio, label: "Audio", action: () => handleAttachmentClick('audio/*'), accept: 'audio/*' },
         { icon: MapPin, label: "Location", action: () => toast({title: "Coming Soon!", description: "Location sharing will be available soon."}) },
-        { icon: Music, label: "Music", action: () => handleAttachmentClick('audio/*'), accept: 'audio/*' },
         { icon: Calendar, label: "Events", action: () => toast({title: "Coming Soon!", description: "Event sharing will be available soon."}) }
     ];
 
@@ -397,8 +398,8 @@ export default function MessagesPage() {
                                                     <Plus className="h-6 w-6" />
                                                 </Button>
                                             </PopoverTrigger>
-                                            <PopoverContent className="w-auto">
-                                                <div className="grid grid-cols-3 gap-4">
+                                            <PopoverContent className="w-auto p-2">
+                                                <div className="grid grid-cols-4 gap-2">
                                                     {attachmentOptions.map(option => (
                                                         <Button key={option.label} variant="outline" className="flex flex-col h-20 w-20 items-center justify-center gap-2" onClick={option.action}>
                                                            <option.icon className="h-6 w-6" />
@@ -436,4 +437,6 @@ export default function MessagesPage() {
         </div>
     );
 }
+    
+
     
