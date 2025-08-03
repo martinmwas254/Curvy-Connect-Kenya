@@ -91,6 +91,7 @@ export function AuthForm({ type }: AuthFormProps) {
                 case "auth/invalid-email":
                     errorMessage = "Please enter a valid email address.";
                     break;
+                case "auth/invalid-credential":
                 case "auth/wrong-password":
                 case "auth/user-not-found":
                      errorMessage = "Invalid email or password.";
@@ -118,18 +119,18 @@ export function AuthForm({ type }: AuthFormProps) {
         <div className="grid gap-2">
           <Label htmlFor="name">Name</Label>
           <Input id="name" placeholder="Your Name" {...register("name")} />
-          {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+          {errors.name && <p className="text-sm text-destructive">{(errors as any).name.message}</p>}
         </div>
       )}
       <div className="grid gap-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" type="email" placeholder="m@example.com" {...register("email")} />
-        {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+        {errors.email && <p className="text-sm text-destructive">{(errors as any).email.message}</p>}
       </div>
       <div className="grid gap-2">
         <Label htmlFor="password">Password</Label>
         <Input id="password" type="password" {...register("password")} />
-        {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+        {errors.password && <p className="text-sm text-destructive">{(errors as any).password.message}</p>}
       </div>
       <Button disabled={isLoading} className="w-full">
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
