@@ -3,57 +3,50 @@
 
 import { useState, useEffect, useCallback, createContext, useContext } from 'react';
 import { useRouter } from 'next/navigation';
-
-export const USER_AUTH_TOKEN_KEY = 'cck-user-token';
+import { auth, db } from '@/lib/firebase';
+import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
 export interface UserAuthContextType {
+  user: User | null;
   isAuthenticated: boolean;
-  login: (callback?: () => void) => void;
-  logout: () => void;
   isLoading: boolean;
+  logout: () => void;
 }
 
 export const UserAuthContext = createContext<UserAuthContextType | null>(null);
 
 export const UserAuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    try {
-      const token = localStorage.getItem(USER_AUTH_TOKEN_KEY);
-      if (token === 'true') {
-        setIsAuthenticated(true);
-      }
-    } catch (error) {
-      console.error("Could not access localStorage:", error);
-    } finally {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setUser(user);
       setIsLoading(false);
-    }
+    });
+    return () => unsubscribe();
   }, []);
 
-  const login = useCallback((callback?: () => void) => {
+  const logout = useCallback(async () => {
     try {
-      localStorage.setItem(USER_AUTH_TOKEN_KEY, 'true');
+      await signOut(auth);
+      router.push('/');
     } catch (error) {
-      console.error("Could not access localStorage:", error);
+      console.error("Error signing out:", error);
     }
-    setIsAuthenticated(true);
-    if (callback) callback();
-  }, []);
-
-  const logout = useCallback(() => {
-    try {
-      localStorage.removeItem(USER_AUTH_TOKEN_KEY);
-    } catch (error) {
-      console.error("Could not access localStorage:", error);
-    }
-    setIsAuthenticated(false);
-    router.push('/');
   }, [router]);
   
-  const value: UserAuthContextType = { isAuthenticated, login, logout, isLoading };
+  const value: UserAuthContextType = { 
+    user, 
+    isAuthenticated: !!user, 
+    isLoading,
+    logout
+  };
+
+  // login function is removed as it's handled by Firebase's onAuthStateChanged
+  // No need to export a login function from here. It will be handled in the AuthForm directly.
 
   return <UserAuthContext.Provider value={value}>{children}</UserAuthContext.Provider>;
 };

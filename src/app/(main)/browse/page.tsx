@@ -1,18 +1,41 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { UserCard } from '@/components/UserCard';
-import { mockUsers, type UserProfile } from '@/lib/mockdata';
+import { UserProfile } from '@/lib/mockdata';
 import { Search } from 'lucide-react';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function BrowsePage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const filteredUsers = mockUsers.filter((user) =>
-    user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.interests.some(interest => interest.toLowerCase().includes(searchTerm.toLowerCase()))
+  useEffect(() => {
+    const fetchUsers = async () => {
+        setIsLoading(true);
+        try {
+            const usersCollection = collection(db, 'users');
+            const usersSnapshot = await getDocs(usersCollection);
+            const usersList = usersSnapshot.docs.map(doc => doc.data() as UserProfile);
+            setAllUsers(usersList);
+        } catch (error) {
+            console.error("Error fetching users:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    fetchUsers();
+  }, []);
+
+  const filteredUsers = allUsers.filter((user) =>
+    (user.name?.toLowerCase() ?? '').includes(searchTerm.toLowerCase()) ||
+    (user.location?.toLowerCase() ?? '').includes(searchTerm.toLowerCase()) ||
+    user.interests?.some(interest => interest.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (
@@ -34,7 +57,13 @@ export default function BrowsePage() {
         </div>
       </div>
       
-      {filteredUsers.length > 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 8 }).map((_, index) => (
+                <CardSkeleton key={index} />
+            ))}
+        </div>
+      ) : filteredUsers.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredUsers.map((user) => (
             <UserCard key={user.id} user={user} />
@@ -49,3 +78,17 @@ export default function BrowsePage() {
     </div>
   );
 }
+
+const CardSkeleton = () => (
+    <div className="space-y-4">
+        <Skeleton className="h-64 w-full" />
+        <div className="space-y-2">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+        </div>
+        <div className="flex gap-2">
+            <Skeleton className="h-10 w-1/2" />
+            <Skeleton className="h-10 w-1/2" />
+        </div>
+    </div>
+)

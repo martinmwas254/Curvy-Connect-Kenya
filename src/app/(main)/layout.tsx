@@ -5,12 +5,16 @@ import Link from 'next/link';
 import { Icons } from '@/components/Icons';
 import MainNav from '@/components/MainNav';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useUserAuth } from '@/hooks/use-user-auth.tsx';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function MainLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { isLoading } = useUserAuth();
+  
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -20,7 +24,7 @@ export default function MainLayout({
             <span className="font-bold text-xl font-headline">Curvy Connect Kenya</span>
           </Link>
           <div className="flex items-center gap-2">
-            <MainNav />
+            {isLoading ? <Skeleton className="h-8 w-40" /> : <MainNav />}
             <ThemeToggle />
           </div>
         </div>

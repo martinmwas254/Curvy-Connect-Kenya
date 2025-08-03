@@ -6,12 +6,14 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useRouter } from "next/navigation";
-import { useUserAuth } from "@/hooks/use-user-auth.tsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import { auth, db } from "@/lib/firebase";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 
 const signupSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -33,7 +35,6 @@ export function AuthForm({ type }: AuthFormProps) {
   type FormValues = z.infer<typeof schema>;
 
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useUserAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -48,24 +49,67 @@ export function AuthForm({ type }: AuthFormProps) {
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    if (type === 'signup') {
-         toast({
-            title: "Account Created!",
-            description: "Welcome to Curvy Connect. Please log in.",
-        });
-        router.push('/login');
-    } else {
+    try {
+        if (type === 'signup') {
+            const signupData = data as z.infer<typeof signupSchema>;
+            const userCredential = await createUserWithEmailAndPassword(auth, signupData.email, signupData.password);
+            const user = userCredential.user;
+
+            await setDoc(doc(db, "users", user.uid), {
+                id: user.uid,
+                name: signupData.name,
+                email: signupData.email,
+                age: 18, // Default age
+                location: "Not specified",
+                bio: "Tell everyone a little bit about yourself!",
+                imageUrl: `https://placehold.co/400x400?text=${signupData.name[0]}`,
+                interests: [],
+                createdAt: new Date().toISOString()
+            });
+
+            toast({
+                title: "Account Created!",
+                description: "Welcome to Curvy Connect. You can now log in.",
+            });
+            router.push('/login');
+        } else {
+            const loginData = data as z.infer<typeof loginSchema>;
+            await signInWithEmailAndPassword(auth, loginData.email, loginData.password);
+            toast({
+                title: "Login Successful",
+                description: "Welcome back!",
+            });
+            router.push('/dashboard');
+        }
+    } catch (error: any) {
+        let errorMessage = "An unknown error occurred.";
+        if (error.code) {
+            switch (error.code) {
+                case "auth/email-already-in-use":
+                    errorMessage = "This email address is already in use.";
+                    break;
+                case "auth/invalid-email":
+                    errorMessage = "Please enter a valid email address.";
+                    break;
+                case "auth/wrong-password":
+                case "auth/user-not-found":
+                     errorMessage = "Invalid email or password.";
+                    break;
+                case "auth/weak-password":
+                    errorMessage = "The password is too weak.";
+                    break;
+                default:
+                    errorMessage = "An error occurred. Please try again.";
+            }
+        }
         toast({
-            title: "Login Successful",
-            description: "Welcome back!",
+            variant: "destructive",
+            title: "Authentication Failed",
+            description: errorMessage,
         });
-        login(() => router.push('/dashboard'));
+    } finally {
+        setIsLoading(false);
     }
-    
-    setIsLoading(false);
   };
 
   return (

@@ -5,8 +5,11 @@ import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText, User, BarChart2 } from "lucide-react";
+import { useUserAuth } from "@/hooks/use-user-auth.tsx";
 
 export default function UserDashboardPage() {
+  const { user } = useUserAuth();
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -54,10 +57,8 @@ export default function UserDashboardPage() {
             </p>
           </CardContent>
           <div className="p-6 pt-0">
-            <Button asChild variant="secondary">
-                {/* This should be dynamic, for now linking to mock user 'Alekie' with id 9 */
-                }
-                <Link href="/profile/9">View & Edit Profile</Link>
+            <Button asChild variant="secondary" disabled={!user}>
+                <Link href={`/profile/${user?.uid}`}>View & Edit Profile</Link>
             </Button>
           </div>
         </Card>

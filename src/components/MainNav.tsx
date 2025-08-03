@@ -36,9 +36,9 @@ export default function MainNav() {
             <Button asChild variant="ghost">
                 <Link href="/dashboard">Dashboard</Link>
             </Button>
-            <Button variant="outline" size="icon" onClick={logout}>
-                <LogOut className="h-5 w-5" />
-                <span className="sr-only">Logout</span>
+            <Button variant="outline" onClick={logout}>
+                <LogOut className="h-5 w-5 mr-2" />
+                Logout
             </Button>
         </>
       ) : (
