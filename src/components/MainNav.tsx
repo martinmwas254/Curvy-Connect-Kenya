@@ -22,8 +22,8 @@ export default function MainNav() {
     <nav className="flex items-center gap-2 lg:gap-4">
       {navItems.map((item) => (
          (item.href === "/messages" && !isAuthenticated) ? null : (
-            <Button asChild variant="ghost" size="icon" className={cn(pathname === item.href && "text-primary")}>
-                <Link key={item.href} href={item.href} >
+            <Button asChild key={item.href} variant="ghost" size="icon" className={cn(pathname === item.href && "text-primary")}>
+                <Link href={item.href} >
                     <item.icon className="h-5 w-5" />
                     <span className="sr-only">{item.label}</span>
                 </Link>
