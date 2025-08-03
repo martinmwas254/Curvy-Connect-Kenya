@@ -30,59 +30,80 @@ type AuthFormProps = {
   type: "login" | "signup";
 };
 
-export function AuthForm({ type }: AuthFormProps) {
-  const schema = type === "login" ? loginSchema : signupSchema;
-  type FormValues = z.infer<typeof schema>;
+type SignupFormValues = z.infer<typeof signupSchema>;
+type LoginFormValues = z.infer<typeof loginSchema>;
 
+
+export function AuthForm({ type }: AuthFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
   const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    register: registerLogin,
+    handleSubmit: handleLoginSubmit,
+    formState: { errors: loginErrors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
   });
 
-  const onSubmit: SubmitHandler<FormValues> = async (data) => {
+  const {
+    register: registerSignup,
+    handleSubmit: handleSignupSubmit,
+    formState: { errors: signupErrors },
+  } = useForm<SignupFormValues>({
+    resolver: zodResolver(signupSchema),
+  });
+
+
+  const onLogin: SubmitHandler<LoginFormValues> = async (data) => {
     setIsLoading(true);
-
     try {
-        if (type === 'signup') {
-            const signupData = data as z.infer<typeof signupSchema>;
-            const userCredential = await createUserWithEmailAndPassword(auth, signupData.email, signupData.password);
-            const user = userCredential.user;
-
-            await setDoc(doc(db, "users", user.uid), {
-                id: user.uid,
-                name: signupData.name,
-                email: signupData.email,
-                age: 18, // Default age
-                location: "Not specified",
-                bio: "Tell everyone a little bit about yourself!",
-                imageUrl: `https://placehold.co/400x400?text=${signupData.name[0]}`,
-                interests: [],
-                createdAt: new Date().toISOString()
-            });
-
-            toast({
-                title: "Account Created!",
-                description: "Welcome to Curvy Connect. You can now log in.",
-            });
-            router.push('/login');
-        } else {
-            const loginData = data as z.infer<typeof loginSchema>;
-            await signInWithEmailAndPassword(auth, loginData.email, loginData.password);
-            toast({
-                title: "Login Successful",
-                description: "Welcome back!",
-            });
-            router.push('/dashboard');
-        }
+        await signInWithEmailAndPassword(auth, data.email, data.password);
+        toast({
+            title: "Login Successful",
+            description: "Welcome back!",
+        });
+        router.push('/dashboard');
     } catch (error: any) {
-        let errorMessage = "An unknown error occurred.";
+        handleAuthError(error);
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
+  const onSignup: SubmitHandler<SignupFormValues> = async (data) => {
+    setIsLoading(true);
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+        const user = userCredential.user;
+
+        await setDoc(doc(db, "users", user.uid), {
+            id: user.uid,
+            name: data.name,
+            email: data.email,
+            age: 18, // Default age
+            location: "Not specified",
+            bio: "Tell everyone a little bit about yourself!",
+            imageUrl: `https://placehold.co/400x400?text=${data.name[0]}`,
+            interests: [],
+            createdAt: new Date().toISOString()
+        });
+
+        toast({
+            title: "Account Created!",
+            description: "Welcome to Curvy Connect. You can now log in.",
+        });
+        router.push('/login');
+    } catch (error: any) {
+        handleAuthError(error);
+    } finally {
+        setIsLoading(false);
+    }
+  };
+  
+  const handleAuthError = (error: any) => {
+       let errorMessage = "An unknown error occurred.";
         if (error.code) {
             switch (error.code) {
                 case "auth/email-already-in-use":
@@ -108,33 +129,49 @@ export function AuthForm({ type }: AuthFormProps) {
             title: "Authentication Failed",
             description: errorMessage,
         });
-    } finally {
-        setIsLoading(false);
-    }
-  };
+  }
+
+  if (type === 'login') {
+    return (
+        <form onSubmit={handleLoginSubmit(onLogin)} className="grid gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" type="email" placeholder="m@example.com" {...registerLogin("email")} />
+            {loginErrors.email && <p className="text-sm text-destructive">{loginErrors.email.message}</p>}
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="password">Password</Label>
+            <Input id="password" type="password" {...registerLogin("password")} />
+            {loginErrors.password && <p className="text-sm text-destructive">{loginErrors.password.message}</p>}
+          </div>
+          <Button disabled={isLoading} className="w-full">
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Sign In
+          </Button>
+        </form>
+    )
+  }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
-      {type === "signup" && (
+    <form onSubmit={handleSignupSubmit(onSignup)} className="grid gap-4">
         <div className="grid gap-2">
           <Label htmlFor="name">Name</Label>
-          <Input id="name" placeholder="Your Name" {...register("name")} />
-          {errors.name && <p className="text-sm text-destructive">{(errors as any).name.message}</p>}
+          <Input id="name" placeholder="Your Name" {...registerSignup("name")} />
+          {signupErrors.name && <p className="text-sm text-destructive">{signupErrors.name.message}</p>}
         </div>
-      )}
       <div className="grid gap-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" placeholder="m@example.com" {...register("email")} />
-        {errors.email && <p className="text-sm text-destructive">{(errors as any).email.message}</p>}
+        <Input id="email" type="email" placeholder="m@example.com" {...registerSignup("email")} />
+        {signupErrors.email && <p className="text-sm text-destructive">{signupErrors.email.message}</p>}
       </div>
       <div className="grid gap-2">
         <Label htmlFor="password">Password</Label>
-        <Input id="password" type="password" {...register("password")} />
-        {errors.password && <p className="text-sm text-destructive">{(errors as any).password.message}</p>}
+        <Input id="password" type="password" {...registerSignup("password")} />
+        {signupErrors.password && <p className="text-sm text-destructive">{signupErrors.password.message}</p>}
       </div>
       <Button disabled={isLoading} className="w-full">
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {type === "login" ? "Sign In" : "Create Account"}
+        Create Account
       </Button>
     </form>
   );
